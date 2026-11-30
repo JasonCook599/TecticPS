@@ -1911,6 +1911,65 @@ If ($PSCmdlet.ShouldProcess($FilePath, "Remove-AuthenticodeSignature")) {
   }
 }
 }
+function Reset-CfStreamKey {
+<#PSScriptInfo
+
+.VERSION 1.0.1
+
+.GUID a55c2dfe-dfdf-4222-bfe2-cbf122a8540d
+
+.AUTHOR Jason Cook
+
+.COMPANYNAME Tectic
+
+.COPYRIGHT Copyright (c) Tectic 2026
+
+.TAGS 
+
+.LICENSEURI 
+
+.PROJECTURI 
+
+.ICONURI 
+
+.EXTERNALMODULEDEPENDENCIES 
+
+.REQUIREDSCRIPTS 
+
+.EXTERNALSCRIPTDEPENDENCIES 
+
+.RELEASENOTES
+
+.PRIVATEDATA
+
+#>
+<#
+
+.DESCRIPTION
+Rotates the keys for a Cloudflare Stream live input.
+
+.PARAMETER AccountId
+Your Cloudflare account identifier.
+.PARAMETER InputId
+Your live input identifier.
+.PARAMETER Token
+Your Cloudflare API token, usually starting with cfut_, cfat_, or cgk_.
+.LINK
+https://developers.cloudflare.com/changelog/post/2026-07-30-rotate-stream-broadcast-keys/
+#>
+[CmdletBinding(SupportsShouldProcess = $true)]
+param (
+  [string]$AccountId,
+  [string]$InputId,
+  [securestring]$Token
+)
+
+if ($PSCmdlet.ShouldProcess($InputId)) {
+  $Uri = "https://api.cloudflare.com/client/v4/accounts/$AccountId/stream/live_inputs/$InputId/rotate_keys"
+  $response = Invoke-RestMethod -Uri $Uri -Method Post -Headers $headers -Authentication Bearer -Token $Token -ContentType "application/json"
+  return $Response.result
+}
+}
 function Get-DuplicateFileNames {
 <#PSScriptInfo
 
@@ -3828,6 +3887,67 @@ git fetch origin
 git checkout $Branch
 git reset --hard origin/$Branch
 Pop-Location
+}
+function ConvertFrom-DnsSrvRecord {
+<#PSScriptInfo
+
+.VERSION 1.0.3
+
+.GUID 0f4bae44-1663-4e79-8ee9-e62a143bbbbe
+
+.AUTHOR Jason Cook
+
+.COMPANYNAME Tectic
+
+.COPYRIGHT Copyright (c) Tectic 2026
+
+.TAGS 
+
+.LICENSEURI 
+
+.PROJECTURI 
+
+.ICONURI 
+
+.EXTERNALMODULEDEPENDENCIES 
+
+.REQUIREDSCRIPTS 
+
+.EXTERNALSCRIPTDEPENDENCIES 
+
+.RELEASENOTES
+
+.PRIVATEDATA
+
+#>
+<#
+
+.DESCRIPTION
+This will convert a DNS SRV record from a string to a structured object.
+
+.PARAMETER Value
+The SRV record as a string.
+#>
+param (
+  [Parameter(Position = 0, 
+    Mandatory = $true,
+    ValueFromPipeline
+  )]
+  [string]$Value
+)
+
+if ($Value -match '^(?<Priority>\d+)\s+(?<Weight>\d+)\s+(?<Port>\d+)\s+(?<DomainName>\S+)$') {
+  return [PSCustomObject]@{
+    Priority = [int]$Matches['Priority']
+    Weight   = [int]$Matches['Weight']
+    Port     = [int]$Matches['Port']
+    Target   = $Matches['DomainName'].TrimEnd('.')
+  }
+}
+else { 
+  Write-Warning "$($Record.name) is not a valid SRV record."
+  return $false 
+}
 }
 function New-Password {
 <#PSScriptInfo
@@ -10146,6 +10266,82 @@ switch ((Get-WmiObject -Namespace ROOT\CIMV2\Security\Microsoftvolumeencryption 
 }
 $protectans
 }
+function Get-DnsServerResourceRecordDeduplicate {
+<#PSScriptInfo
+
+.VERSION 1.0.3
+
+.GUID a80cfab8-5105-4122-a24c-0ecafcab54af
+
+.AUTHOR Jason Cook
+
+.COMPANYNAME Tectic
+
+.COPYRIGHT Copyright (c) Tectic 2026
+
+.TAGS 
+
+.LICENSEURI 
+
+.PROJECTURI 
+
+.ICONURI 
+
+.EXTERNALMODULEDEPENDENCIES 
+
+.REQUIREDSCRIPTS 
+
+.EXTERNALSCRIPTDEPENDENCIES 
+
+.RELEASENOTES
+
+.PRIVATEDATA
+
+#>
+<#
+
+.DESCRIPTION
+This will deduplicate DNS server records.
+
+.LINK
+https://stackoverflow.com/questions/74817387/strange-dns-record-duplication-with-powershell
+#>
+
+param (
+  [Parameter(Position = 0, 
+    Mandatory = $true
+  )]
+  [string]$ZoneName,
+  [Parameter(Position = 1, 
+    Mandatory = $true
+  )]
+  [string]$RRType,
+  [Parameter(Position = 2, 
+    ValueFromPipeline
+  )]
+  [string]$ComputerName
+)
+
+$DnsServerResourceRecord = @{ZoneName = $ZoneName }
+if ($ComputerName) { $DnsServerResourceRecord.ComputerName = $ComputerName }
+if ($RRType) { $DnsServerResourceRecord.RRType = $RRType }
+
+$Records = Get-DnsServerResourceRecord @DnsServerResourceRecord
+
+$Records | Foreach-Object {
+  Write-Verbose "Checking DN $($_.DistinguishedName)"
+    
+  $Found = $_.DistinguishedName |
+  Get-ADObject -ErrorAction SilentlyContinue
+
+  if ($Found) {
+    return $_
+  }
+  else {
+    Write-Verbose "$_ is a duplicate"
+  }
+}
+}
 function Get-FirmwareType {
 <#PSScriptInfo
 
@@ -11946,6 +12142,60 @@ Script was run from $($MyInvocation.MyCommand.Definition)"
 
 }
 }
+function Test-AdObject {
+<#PSScriptInfo
+
+.VERSION 1.0.3
+
+.GUID f9ff1047-c2ec-4800-8dac-99ff4f49ca47
+
+.AUTHOR Jason Cook
+
+.COMPANYNAME Tectic
+
+.COPYRIGHT Copyright (c) Tectic 2026
+
+.TAGS 
+
+.LICENSEURI 
+
+.PROJECTURI 
+
+.ICONURI 
+
+.EXTERNALMODULEDEPENDENCIES 
+
+.REQUIREDSCRIPTS 
+
+.EXTERNALSCRIPTDEPENDENCIES 
+
+.RELEASENOTES
+
+.PRIVATEDATA
+
+#>
+<#
+
+.DESCRIPTION
+Test is an AD object exists.
+
+#>
+param (
+  [Parameter(Position = 0, 
+    Mandatory = $true
+  )]
+  [string]$DistinguishedName
+)
+
+$Records | Foreach-Object {
+  Write-Verbose "Checking $($_.DistinguishedName)"
+    
+  $Found = Get-ADObject -Identity $DistinguishedName -ErrorAction SilentlyContinue
+
+  if ($Found) { return $true }
+  else { return $false }
+}
+}
 function Test-DmaDevices {
 <#PSScriptInfo
 
@@ -12649,6 +12899,459 @@ $Path | ForEach-Object {
     Start-Process -FilePath $Setup -ArgumentList @("/download", $_.Name) -NoNewWindow -Wait
     Pop-Location
   }
+}
+}
+function Get-NBDNSRecords {
+<#PSScriptInfo
+
+.VERSION 1.0.2
+
+.GUID 8f99a11e-688e-4aab-a593-9fcf2958c0f6
+
+.AUTHOR Jason Cook
+
+.COMPANYNAME Tectic
+
+.COPYRIGHT Copyright (c) Tectic 2026
+
+.TAGS 
+
+.LICENSEURI 
+
+.PROJECTURI 
+
+.ICONURI 
+
+.EXTERNALMODULEDEPENDENCIES 
+
+.REQUIREDSCRIPTS 
+
+.EXTERNALSCRIPTDEPENDENCIES 
+
+.RELEASENOTES
+
+.PRIVATEDATA
+
+#>
+<#
+
+.DESCRIPTION
+Get DNS records from the netbox-dns plugin
+
+#>
+
+param (
+  [int]$ID,
+  [string]$View,
+  [string[]]$Fields,
+  [hashtable]$Body
+)
+
+$Endpoint = "plugins/netbox-dns/records"
+if ($ID) { $Endpoint += "/$ID" }
+
+if (-not $Body) {
+  [hashtable]$Body = @{}
+  if ($View) { $Body.view = $View }
+  if ($Fields) { [string]$Body.fields = $Fields -join "," }
+}
+
+return Get-NetboxResult -baseUrl $baseUrl -token $Token -Endpoint $Endpoint -Body $Body
+}
+function Get-NBDNSViews {
+<#PSScriptInfo
+
+.VERSION 1.0.2
+
+.GUID d0ca1948-69a0-44b5-839a-b2f3b8962f40
+
+.AUTHOR Jason Cook
+
+.COMPANYNAME Tectic
+
+.COPYRIGHT Copyright (c) Tectic 2026
+
+.TAGS 
+
+.LICENSEURI 
+
+.PROJECTURI 
+
+.ICONURI 
+
+.EXTERNALMODULEDEPENDENCIES 
+
+.REQUIREDSCRIPTS 
+
+.EXTERNALSCRIPTDEPENDENCIES 
+
+.RELEASENOTES
+
+.PRIVATEDATA
+
+#>
+<#
+
+.DESCRIPTION
+Get DNS views from the netbox-dns plugin
+
+#>
+
+param ([int]$ID)
+$Endpoint = "plugins/netbox-dns/views"
+if ($ID) { $Endpoint += "/$ID" }
+Get-NetboxResult -baseUrl $baseUrl -token $Token -Endpoint $Endpoint
+}
+function Get-NBDNSZones {
+<#PSScriptInfo
+
+.VERSION 1.0.2
+
+.GUID 046374a2-9109-46ad-963f-3b63de149fc0
+
+.AUTHOR Jason Cook
+
+.COMPANYNAME Tectic
+
+.COPYRIGHT Copyright (c) Tectic 2026
+
+.TAGS 
+
+.LICENSEURI 
+
+.PROJECTURI 
+
+.ICONURI 
+
+.EXTERNALMODULEDEPENDENCIES 
+
+.REQUIREDSCRIPTS 
+
+.EXTERNALSCRIPTDEPENDENCIES 
+
+.RELEASENOTES
+
+.PRIVATEDATA
+
+#>
+<#
+
+.DESCRIPTION
+Get DNS zone from the netbox-dns plugin
+
+#>
+
+param ([int]$ID)
+$Endpoint = "plugins/netbox-dns/zones"
+if ($ID) { $Endpoint += "/$ID" }
+Get-NetboxResult -baseUrl $baseUrl -token $Token -Endpoint $Endpoint
+}
+function Sync-NBDNSwithWindowsDns {
+<#PSScriptInfo
+
+.VERSION 1.0.2
+
+.GUID d0fb264e-9af1-41c0-a450-07209b948336
+
+.AUTHOR Jason Cook
+
+.COMPANYNAME Tectic
+
+.COPYRIGHT Copyright (c) Tectic 2026
+
+.TAGS 
+
+.LICENSEURI 
+
+.PROJECTURI 
+
+.ICONURI 
+
+.EXTERNALMODULEDEPENDENCIES 
+
+.REQUIREDSCRIPTS 
+
+.EXTERNALSCRIPTDEPENDENCIES 
+
+.RELEASENOTES
+
+.PRIVATEDATA
+
+#>
+
+<#
+
+.DESCRIPTION
+Sync Netbox DNS with Windows DNS.
+
+#>
+[CmdletBinding()]
+param (
+  [ValidateSet('Create', 'Update', 'Delete')]
+  [string[]]$Actions,
+  [switch]$SkipFetch,
+  [string]$ComputerName,
+  [string[]]$IncludedZones,
+  [string[]]$ExcludedZones,
+  [string[]]$AdDomains,
+  [switch]$SkipAdRecords,
+  [switch]$DeduplicateAdRecords,
+  [switch]$ManageDynamicRecords,
+  [switch]$ManageRootNsSoa,
+  [string]$ExcludedHostNameRegex
+)
+Write-Debug "Defining supported record types."
+[array]$SupportedRecordTypes = @("A", "AAAA", "CNAME", "PTR", "SRV")
+
+if (-not (Test-NBAPIConnected)) { throw "Please Connect-NBAPI" } 
+
+if (-not ($NetboxRecords -and $SkipFetch)) { $NetboxRecords = Get-NBDNSRecords -View Internal -Fields id, type, name, fqdn, value, ttl, "absolute_value", zone }
+
+if (-not $ManageRootNsSoa) { 
+  Write-Verbose "Filtering Netbox root NS ans SOA records."
+  $NetboxRecords = $NetboxRecords | Where-Object { -not ($_.name -eq "@" -and $_.type -in "NS", "SOA") }
+}
+  
+
+$NetboxZones = $NetboxRecords.zone.name | Select-Object -Unique
+if ($IncludedZones) { $NetboxZones = $NetboxZones | Where-Object { $_ -in $IncludedZones } }
+if ($ExcludedZones) { $NetboxZones = $NetboxZones | Where-Object { $_ -notin $ExcludedZones } }
+
+$DnsServerResourceRecord = @{}
+if ($ComputerName) { 
+  Write-Debug "[$ZoneName] Using $ComputerName as the Windows DNS server."
+  $DnsServerResourceRecord.ComputerName = $ComputerName 
+}
+
+foreach ($ZoneName in $NetboxZones ) {
+  #region Zone Setup and Filtering
+  Write-Verbose "[$ZoneName] Getting records from Windows DNS."
+  $DnsServerResourceRecord.ZoneName = $ZoneName
+  [array]$AdRecords = Get-DnsServerResourceRecord @DnsServerResourceRecord -ErrorAction Stop
+  [array]$AdRecordsFiltered = $AdRecords.Clone()
+
+  if (-not $ManageDynamicRecords) { 
+    Write-Verbose "[$ZoneName] Filtering dynamic records."
+    [array]$AdRecordsFiltered = $AdRecordsFiltered | Where-Object Timestamp -like '' 
+  }
+
+  if (-not $ManageRootNsSoa) { 
+    Write-Verbose "[$ZoneName] Filtering root NS ans SOA records."
+    [array]$AdRecordsFiltered = $AdRecordsFiltered | Where-Object { -not ($_.HostName -eq "@" -and $_.RecordType -in "NS", "SOA") }
+  }
+
+  if ($ExcludedHostNameRegex) {
+    [array]$AdRecordsFiltered = $AdRecordsFiltered | Where-Object HostName -NotMatch $ExcludedHostNameRegex
+  }
+
+  if ($DeduplicateAdRecords) {
+    Write-Debug "[$ZoneName] Filtering duplicate records."
+    # https://stackoverflow.com/questions/74817387/strange-dns-record-duplication-with-powershell
+    [array]$DeduplicateAdRecords = @() ; [int]$count = 0
+    foreach ($Record in $AdRecordsFiltered) {
+      $count++ ; Progress -Index $count -Total $AdRecords.count -Activity "Removing duplicate records" -Name $_.Name
+      if (Test-AdObject $Record.DistinguishedName) {
+        $DeduplicateAdRecords += $Record
+      }
+      [array]$AdRecordsFiltered = $DeduplicateAdRecords
+    }
+  }
+  elseif ($false) {
+    Write-Debug "Naively removing duplicate records."
+    [array]$AdRecordsFiltered = $AdRecordsFiltered | Where-Object HostName -NotLike "*.$ZoneName"
+  }
+
+  if ($SkipAdRecords -and
+    ($null -eq $AdDomains -or # If domains is empty, assume all domains.
+    $ZoneName -in $AdDomains)
+  ) {
+    [array]$AdRecordsFiltered = $AdRecordsFiltered |
+    Where-Object HostName -ne "@" |
+    Where-Object HostName -ne "_msdcs.*" |
+    Where-Object HostName -ne "_msdcs" |
+    Where-Object HostName -ne "$ZoneName" |
+    Where-Object HostName -NotLike "*.$ZoneName" |
+    Where-Object HostName -NotLike "_gc.*" |
+    Where-Object HostName -NotLike "_ldap.*" |
+    Where-Object HostName -NotLike "_kerberos.*" |
+    Where-Object HostName -NotLike "*ForestDnsZones*" |
+    Where-Object HostName -NotLike "*DomainDnsZones*" |
+    Sort-Object RecordType, HostName
+  }
+  Write-Verbose "[$ZoneName] Managing $($AdRecordsFiltered.count) of $($AdRecords.Count) records."
+  #endregion
+
+  #region Create and Update
+  if (
+    $Actions -contains "Create" -or
+    $Actions -contains "Update"
+  ) {
+    Write-Verbose "[$ZoneName] Creating or updating records."
+    $NetboxZoneRecords = $NetboxRecords | Where-Object { $_.zone.name -eq $ZoneName } 
+    foreach ($Record in $NetboxZoneRecords ) {
+      if ($Record.type -notin $SupportedRecordTypes) {
+        Write-Warning "[$ZoneName] $($Record.name) will be skipped because $($Record.type) types are not supported." 
+        continue
+      }
+    
+      if ( 
+        $Record.name -in $AdRecords.HostName -and 
+        $Record.name -notin $AdRecordsFiltered.HostName
+      ) {
+        Write-Debug "[$ZoneName] $($Record.name) will be skipped because it exists and is not static."  
+        continue
+      }
+    
+      Write-Debug "[$ZoneName] $($Record.name) Selecting matching AD records."
+      $AdRecord = $AdRecordsFiltered | Where-Object HostName -eq $Record.name | Where-Object RecordType -eq $Record.type
+
+      if (
+        $Actions -contains "Update" -and 
+        $null -eq $ADRecord.count -and # No count because it is a single object not array.
+        $null -ne $ADRecord # Not null, because one object exists.
+      ) {
+        Write-Debug "[$ZoneName] $($Record.name) exists in AD once. Easy."
+
+        Write-Debug "[$ZoneName] $($Record.name) Cloning AD record."
+        $AdRecordNew = $AdRecord.Clone()
+
+        Write-Debug "[$ZoneName] $($Record.name) Updating new AD record."
+        if ($Record.type -eq "A") {
+          [ipaddress]$NetboxAddress = $Record.value
+          if ($NetboxAddress.AddressFamily -ne 'InterNetwork') {
+            Write-Error "[$ZoneName] $($Record.name) has a value of $($Record.value) which is not a valid legacy IPv4 address."
+            continue
+          }
+          $AdRecordNew.RecordData.IPv4Address = [ipaddress]$Record.value
+        }
+        elseif ($Record.type -eq "AAAA") {
+          [ipaddress]$NetboxAddress = $Record.value
+          if ($NetboxAddress.AddressFamily -ne 'InterNetworkV6') {
+            Write-Error "[$ZoneName] $($Record.name) has a value of $($Record.value) which is not a valid IPv6 address."
+            continue
+          }
+          $AdRecordNew.RecordData.IPv6Address = [ipaddress]$Record.value
+        }
+        elseif ($Record.type -eq "CNAME") {
+          $AdRecordNew.RecordData.HostNameAlias = [string]$Record.value
+        }
+        elseif ($Record.type -eq "PTR") {
+          $AdRecordNew.RecordData.PtrDomainName = [string]$Record.value
+        }
+        elseif ($Record.type -eq "SRV") {
+          $SRV = ConvertFrom-DnsSrvRecord $Record.value
+          if ( $SRV ) {
+            $AdRecordNew.RecordData.DomainName = $SRV.Target
+            $AdRecordNew.RecordData.Port = $SRV.Port
+            $AdRecordNew.RecordData.Priority = $SRV.Priority
+            $AdRecordNew.RecordData.Weight = $SRV.Weight
+          }
+          else { continue }
+        }
+        else {
+          Write-Warning "[$ZoneName] $($Record.name) is an $($Record.type) record. Skipping."
+          continue
+        }
+      
+        if (
+          $AdRecord.HostName -eq $AdRecordNew.Hostname -and
+          $AdRecord.RecordType -eq $AdRecordNew.RecordType -and
+          $AdRecord.TimeToLive -eq $AdRecordNew.TimeToLive -and 
+          $AdRecord.RecordData.IPv4Address -eq $AdRecordNew.RecordData.IPv4Address -and 
+          $AdRecord.RecordData.IPv6Address -eq $AdRecordNew.RecordData.IPv6Address -and 
+          $AdRecord.RecordData.HostNameAlias -eq $AdRecordNew.RecordData.HostNameAlias -and 
+          $AdRecord.RecordData.PrtDomainName -eq $AdRecordNew.RecordData.PrtDomainName
+        
+        ) {
+          Write-Debug "[$ZoneName] $($Record.name) already match. No updates needed."
+          continue
+        }
+
+        Write-Debug "[$ZoneName] $($Record.name) changing to $($Record.value)."
+        Set-DnsServerResourceRecord -NewInputObject $AdRecordNew -OldInputObject $AdRecord -ZoneName $ZoneName -ComputerName $ComputerName -PassThru -WhatIf
+       
+      }
+      elseif (
+        $Actions -contains "Create" -and
+        $AdRecord.count -eq 0
+      ) {
+        Write-Debug "[$ZoneName] $($Record.name) does not exist in AD." 
+        if ($Record.type -eq "A") {
+          Add-DnsServerResourceRecord -ComputerName $ComputerName -WhatIf -ZoneName $ZoneName -Name $Record.name -A -IPv4Address $Record.value
+        }
+        elseif ($Record.type -eq "AAAA") {
+          Add-DnsServerResourceRecord -ComputerName $ComputerName -WhatIf -ZoneName $ZoneName -Name $Record.name -AAAA -IPv6Address $Record.value
+        }
+        elseif ($Record.type -eq "CNAME") {
+          Add-DnsServerResourceRecord -ComputerName $ComputerName -WhatIf -ZoneName $ZoneName -Name $Record.name -CName -HostNameAlias $Record.value
+        }
+        elseif ($Record.type -eq "PTR") {
+          Add-DnsServerResourceRecord -ComputerName $ComputerName -WhatIf -ZoneName $ZoneName -Name $Record.name -Ptr -PtrDomainName $Record.value
+        } 
+        elseif ($Record.type -eq "SRV") {
+          $SRV = ConvertFrom-DnsSrvRecord $Record.value
+          if ( $SRV ) {
+            Add-DnsServerResourceRecord -ComputerName $ComputerName -WhatIf -ZoneName $ZoneName -Name $Record.name -Srv  -DomainName $SRV.Target -Port $SRV.Port -Priority $SRV.Priority -Weight $SRV.Weight
+          }
+          else { continue }
+        }
+        else {
+          Write-Warning "[$ZoneName] $($Record.name) is an $($Record.type) record. Skipping."
+          continue
+        }
+      }
+      elseif ($AdRecord.count -gt 1) {
+        Write-Verbose "[$ZoneName] $($Record.name) multiple records exist in AD."
+        foreach ($DuplicateAdRecord in $AdRecord) {
+          $DuplicateRecordValue = switch ($Record.type) {
+            A { $DuplicateAdRecord.RecordData.IPv4Address }
+            AAAA { $DuplicateAdRecord.RecordData.IPv6Address }
+            CNAME { $DuplicateAdRecord.RecordData.HostNameAlias }
+            PTR { $DuplicateAdRecord.RecordData.PtrDomainName }
+            SRV { "$($DuplicateAdRecord.RecordData.Priority) $($DuplicateAdRecord.RecordData.Weight) $($DuplicateAdRecord.RecordData.Port) $($DuplicateAdRecord.RecordData.DomainName)" }
+            Default {}
+          }
+
+          if ($Record.value -eq $DuplicateRecordValue) {
+            Write-Verbose "[$ZoneName] $($DuplicateAdRecord.HostName) with value of $DuplicateRecordValue matches this Netbox record. Skipping."
+            continue
+          }
+          elseif ($DuplicateRecordValue -in ($NetboxRecords | Where-Object name -eq $DuplicateAdRecord.HostName | Where-Object value -eq $DuplicateRecordValue).value) {
+            Write-Verbose "[$ZoneName] $($DuplicateAdRecord.HostName) with value of $DuplicateRecordValue matches another Netbox record. Skipping."
+            continue
+          }
+          else {
+            Write-Debug "[$ZoneName] $($DuplicateAdRecord.HostName) with value of $DuplicateRecordValue does not match a Netbox record. Deleting."
+            if ($Actions -contains "Delete") {
+              $DuplicateAdRecord | Remove-DnsServerResourceRecord @DnsServerResourceRecord -WhatIf 
+            }
+          }
+        }
+ 
+
+      }
+    }  
+  }
+  #endregion
+
+  #region Delete
+  if ($Actions -contains "Delete") {
+    $ExtraRecords = $AdRecordsFiltered | Where-object { $_.HostName -notin $NetboxRecords.name }
+    if ($ExtraRecords.count -gt 0) {
+      Write-Verbose "[$ZoneName] Deleting $($ExtraRecords.count) of $($AdRecordsFiltered.count) managed records." 
+      foreach ($Record in $ExtraRecords) {
+        if ($Record.RecordType -notin $SupportedRecordTypes) {
+          Write-Warning "[$ZoneName] $($Record.HostName) will be skipped because $($Record.RecordType) types are not supported." 
+          continue
+        }
+        Write-Debug "[$ZoneName] $($Record.HostName) will be deleted because it does not exist in Netbox." 
+        $Record | Remove-DnsServerResourceRecord @DnsServerResourceRecord -WhatIf 
+      }
+    }
+    else { Write-Verbose "[$ZoneName] No extra records to delete." }
+  }
+
+  #endregion 
 }
 }
 function Get-NetboxReservations {
