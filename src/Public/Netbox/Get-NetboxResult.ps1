@@ -1,6 +1,6 @@
 <#PSScriptInfo
 
-.VERSION 1.0.16
+.VERSION 1.0.18
 
 .GUID 0fef518a-4c3a-40e1-ad0c-95c442574793
 
@@ -26,7 +26,9 @@
 
 .RELEASENOTES
 
+
 .PRIVATEDATA
+
 
 #>
 <#
@@ -51,27 +53,18 @@ The full URI to hit. By default generated from baseUrl and Endpoint
 #>
 [CmdletBinding(SupportsShouldProcess = $true)]
 param (
-  $baseUrl,
+  $baseUrl = "$(Get-NBHostScheme)://$(Get-NBHostname):$(Get-NBHostPort)",
   $token,
   $Endpoint, 
   $Body,
   $Method = "Get",
-  $Accept = "application/json",
+  $ContentType = "application/json",
   $Headers,
   $Uri,
   [int]$limit = 1000
 )
 
-if ($null -eq $Headers) {
-  $Headers = @{
-    "Accept"        = $Accept
-    "Authorization" = "Token $token"
-  }
-}
-
-if ($Method -in @("Post", "Put", "Patch") -and -not $Headers.ContainsKey("Content-Type")) {
-  $Headers.Add("Content-Type", "application/json")
-}
+if (-not (Test-NBAPIConnected)) { throw "Please Connect-NBAPI" } 
 
 if ($null -eq $Uri) { $Uri = "$baseUrl/api/$Endpoint/" }
   
@@ -88,7 +81,7 @@ if ($Method -eq "Get" -and $null -eq $Body.limit) {
 
 Write-Verbose "[$Endpoint] Getting all results."
 do {
-  $Response = Invoke-RestMethod -Uri $Uri -Headers $Headers -Method $Method -Body $Body
+  $Response = Invoke-RestMethod -Uri $Uri -Headers $Headers -Method $Method -Body $Body -Authentication Bearer -Token (Get-NBCredential).Password -ContentType $Accept
   if ($Response.results) { $Results += $Response.results }
   else { $Results += $Response }
 
@@ -96,4 +89,6 @@ do {
   catch { return $Response }
 } while ($null -ne $Uri)
 return $Results
+
+
 

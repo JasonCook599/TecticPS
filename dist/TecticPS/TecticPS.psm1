@@ -12904,7 +12904,7 @@ $Path | ForEach-Object {
 function Get-NBDNSRecords {
 <#PSScriptInfo
 
-.VERSION 1.0.2
+.VERSION 1.0.4
 
 .GUID 8f99a11e-688e-4aab-a593-9fcf2958c0f6
 
@@ -12956,12 +12956,12 @@ if (-not $Body) {
   if ($Fields) { [string]$Body.fields = $Fields -join "," }
 }
 
-return Get-NetboxResult -baseUrl $baseUrl -token $Token -Endpoint $Endpoint -Body $Body
+return Get-NetboxResult -Endpoint $Endpoint -Body $Body
 }
 function Get-NBDNSViews {
 <#PSScriptInfo
 
-.VERSION 1.0.2
+.VERSION 1.0.4
 
 .GUID d0ca1948-69a0-44b5-839a-b2f3b8962f40
 
@@ -13000,12 +13000,12 @@ Get DNS views from the netbox-dns plugin
 param ([int]$ID)
 $Endpoint = "plugins/netbox-dns/views"
 if ($ID) { $Endpoint += "/$ID" }
-Get-NetboxResult -baseUrl $baseUrl -token $Token -Endpoint $Endpoint
+Get-NetboxResult -Endpoint $Endpoint
 }
 function Get-NBDNSZones {
 <#PSScriptInfo
 
-.VERSION 1.0.2
+.VERSION 1.0.4
 
 .GUID 046374a2-9109-46ad-963f-3b63de149fc0
 
@@ -13044,7 +13044,7 @@ Get DNS zone from the netbox-dns plugin
 param ([int]$ID)
 $Endpoint = "plugins/netbox-dns/zones"
 if ($ID) { $Endpoint += "/$ID" }
-Get-NetboxResult -baseUrl $baseUrl -token $Token -Endpoint $Endpoint
+Get-NetboxResult -Endpoint $Endpoint
 }
 function Sync-NBDNSwithWindowsDns {
 <#PSScriptInfo
@@ -13357,7 +13357,7 @@ foreach ($ZoneName in $NetboxZones ) {
 function Get-NetboxReservations {
 <#PSScriptInfo
 
-.VERSION 1.0.6
+.VERSION 1.0.8
 
 .GUID 870d014f-f16e-4f30-9166-7885e5aa8106
 
@@ -13367,62 +13367,58 @@ function Get-NetboxReservations {
 
 .COPYRIGHT Copyright (c) Tectic 2026
 
-.TAGS
+.TAGS 
 
-.LICENSEURI
+.LICENSEURI 
 
-.PROJECTURI
+.PROJECTURI 
 
-.ICONURI
+.ICONURI 
 
 .EXTERNALMODULEDEPENDENCIES 
 
-.REQUIREDSCRIPTS
+.REQUIREDSCRIPTS 
 
-.EXTERNALSCRIPTDEPENDENCIES
+.EXTERNALSCRIPTDEPENDENCIES 
 
 .RELEASENOTES
 
 .PRIVATEDATA
 
-#> 
-
+#>
 <#
+
 .DESCRIPTION
 Get all DHCP reservations in Netbox.
 
 .PARAMETER baseUrl
 The base URL for the netbox API
-
 .PARAMETER token
 The API token used for authentication.
 #>
 [CmdletBinding(SupportsShouldProcess = $true)]
-param (
-  $baseUrl,
-  $token
-)
+param ()
 
 Write-Verbose "Getting prefixes configured for DHCP."
-$DhcpPrefixes = Get-NetboxResult -baseUrl $baseUrl -token $Token -Endpoint "ipam/prefixes" -Body @{
+$DhcpPrefixes = Get-NetboxResult -Endpoint "ipam/prefixes" -Body @{
   cf_dhcpserver__empty = $false
   fields               = "id,prefix,vlan,custom_fields"
 } | Select-Object id, prefix, @{Name = "vid"; Expression = { $_.vlan.vid } }, @{Name = "dhcpserver"; Expression = { $_.custom_fields.dhcpserver.name } }
  
 Write-Verbose "Getting addresses configured for DHCP."
-$DhcpAddresses = Get-NetboxResult -baseUrl $baseUrl -token $Token -Endpoint "ipam/ip-addresses" -Body @{
+$DhcpAddresses = Get-NetboxResult -Endpoint "ipam/ip-addresses" -Body @{
   status = "dhcp"
   fields = "address,assigned_object,dns_name,assigned_object"
 } | Select-Object address, dns_name, @{Name = "interfaceId"; Expression = { $_.assigned_object.id } }, @{Name = "ip"; Expression = { [ipaddress]($_.address -split "/")[0] } }, @{Name = "assigned_object_url"; Expression = { $_.assigned_object.url } }
 
 Write-Verbose "Get device interfaces."
-$DhcpMacAddressesDevices = Get-NetboxResult -baseUrl $baseUrl -token $Token -Endpoint "dcim/interfaces" -Body @{
+$DhcpMacAddressesDevices = Get-NetboxResult -Endpoint "dcim/interfaces" -Body @{
   mac_address__n = ""
   fields         = "id,url,mac_address,url"
 } | Where-Object mac_address -ne $null
 
 Write-Verbose "Get VM interfaces."
-$DhcpMacAddressesVMs = Get-NetboxResult -baseUrl $baseUrl -token $Token -Endpoint "virtualization/interfaces" -Body @{
+$DhcpMacAddressesVMs = Get-NetboxResult -Endpoint "virtualization/interfaces" -Body @{
   mac_address__n = ""
   fields         = "id,url,mac_address,url"
 } | Where-Object mac_address -ne $null
@@ -13465,7 +13461,7 @@ return $Results
 function Get-NetboxResult {
 <#PSScriptInfo
 
-.VERSION 1.0.16
+.VERSION 1.0.18
 
 .GUID 0fef518a-4c3a-40e1-ad0c-95c442574793
 
@@ -13516,27 +13512,18 @@ The full URI to hit. By default generated from baseUrl and Endpoint
 #>
 [CmdletBinding(SupportsShouldProcess = $true)]
 param (
-  $baseUrl,
+  $baseUrl = "$(Get-NBHostScheme)://$(Get-NBHostname):$(Get-NBHostPort)",
   $token,
   $Endpoint, 
   $Body,
   $Method = "Get",
-  $Accept = "application/json",
+  $ContentType = "application/json",
   $Headers,
   $Uri,
   [int]$limit = 1000
 )
 
-if ($null -eq $Headers) {
-  $Headers = @{
-    "Accept"        = $Accept
-    "Authorization" = "Token $token"
-  }
-}
-
-if ($Method -in @("Post", "Put", "Patch") -and -not $Headers.ContainsKey("Content-Type")) {
-  $Headers.Add("Content-Type", "application/json")
-}
+if (-not (Test-NBAPIConnected)) { throw "Please Connect-NBAPI" } 
 
 if ($null -eq $Uri) { $Uri = "$baseUrl/api/$Endpoint/" }
   
@@ -13553,7 +13540,7 @@ if ($Method -eq "Get" -and $null -eq $Body.limit) {
 
 Write-Verbose "[$Endpoint] Getting all results."
 do {
-  $Response = Invoke-RestMethod -Uri $Uri -Headers $Headers -Method $Method -Body $Body
+  $Response = Invoke-RestMethod -Uri $Uri -Headers $Headers -Method $Method -Body $Body -Authentication Bearer -Token (Get-NBCredential).Password -ContentType $Accept
   if ($Response.results) { $Results += $Response.results }
   else { $Results += $Response }
 

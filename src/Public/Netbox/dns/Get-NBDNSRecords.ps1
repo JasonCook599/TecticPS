@@ -1,6 +1,6 @@
 <#PSScriptInfo
 
-.VERSION 1.0.2
+.VERSION 1.0.4
 
 .GUID 8f99a11e-688e-4aab-a593-9fcf2958c0f6
 
@@ -54,6 +54,8 @@ if (-not $Body) {
   if ($Fields) { [string]$Body.fields = $Fields -join "," }
 }
 
-return Get-NetboxResult -baseUrl $baseUrl -token $Token -Endpoint $Endpoint -Body $Body
+return Get-NetboxResult -Endpoint $Endpoint -Body $Body
+
+
 
 
