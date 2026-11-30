@@ -1,6 +1,6 @@
 <#PSScriptInfo
 
-.VERSION 1.0.6
+.VERSION 1.0.8
 
 .GUID 870d014f-f16e-4f30-9166-7885e5aa8106
 
@@ -10,62 +10,60 @@
 
 .COPYRIGHT Copyright (c) Tectic 2026
 
-.TAGS
+.TAGS 
 
-.LICENSEURI
+.LICENSEURI 
 
-.PROJECTURI
+.PROJECTURI 
 
-.ICONURI
+.ICONURI 
 
 .EXTERNALMODULEDEPENDENCIES 
 
-.REQUIREDSCRIPTS
+.REQUIREDSCRIPTS 
 
-.EXTERNALSCRIPTDEPENDENCIES
+.EXTERNALSCRIPTDEPENDENCIES 
 
 .RELEASENOTES
 
+
 .PRIVATEDATA
 
-#> 
 
+#>
 <#
+
 .DESCRIPTION
 Get all DHCP reservations in Netbox.
 
 .PARAMETER baseUrl
 The base URL for the netbox API
-
 .PARAMETER token
 The API token used for authentication.
 #>
 [CmdletBinding(SupportsShouldProcess = $true)]
-param (
-  $baseUrl,
-  $token
-)
+param ()
 
 Write-Verbose "Getting prefixes configured for DHCP."
-$DhcpPrefixes = Get-NetboxResult -baseUrl $baseUrl -token $Token -Endpoint "ipam/prefixes" -Body @{
+$DhcpPrefixes = Get-NetboxResult -Endpoint "ipam/prefixes" -Body @{
   cf_dhcpserver__empty = $false
   fields               = "id,prefix,vlan,custom_fields"
 } | Select-Object id, prefix, @{Name = "vid"; Expression = { $_.vlan.vid } }, @{Name = "dhcpserver"; Expression = { $_.custom_fields.dhcpserver.name } }
  
 Write-Verbose "Getting addresses configured for DHCP."
-$DhcpAddresses = Get-NetboxResult -baseUrl $baseUrl -token $Token -Endpoint "ipam/ip-addresses" -Body @{
+$DhcpAddresses = Get-NetboxResult -Endpoint "ipam/ip-addresses" -Body @{
   status = "dhcp"
   fields = "address,assigned_object,dns_name,assigned_object"
 } | Select-Object address, dns_name, @{Name = "interfaceId"; Expression = { $_.assigned_object.id } }, @{Name = "ip"; Expression = { [ipaddress]($_.address -split "/")[0] } }, @{Name = "assigned_object_url"; Expression = { $_.assigned_object.url } }
 
 Write-Verbose "Get device interfaces."
-$DhcpMacAddressesDevices = Get-NetboxResult -baseUrl $baseUrl -token $Token -Endpoint "dcim/interfaces" -Body @{
+$DhcpMacAddressesDevices = Get-NetboxResult -Endpoint "dcim/interfaces" -Body @{
   mac_address__n = ""
   fields         = "id,url,mac_address,url"
 } | Where-Object mac_address -ne $null
 
 Write-Verbose "Get VM interfaces."
-$DhcpMacAddressesVMs = Get-NetboxResult -baseUrl $baseUrl -token $Token -Endpoint "virtualization/interfaces" -Body @{
+$DhcpMacAddressesVMs = Get-NetboxResult -Endpoint "virtualization/interfaces" -Body @{
   mac_address__n = ""
   fields         = "id,url,mac_address,url"
 } | Where-Object mac_address -ne $null
@@ -104,3 +102,5 @@ foreach ($Prefix in $DhcpPrefixes ) {
   }
 }
 return $Results
+
+

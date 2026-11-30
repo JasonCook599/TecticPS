@@ -1,6 +1,6 @@
 <#PSScriptInfo
 
-.VERSION 1.0.2
+.VERSION 1.0.4
 
 .GUID d0ca1948-69a0-44b5-839a-b2f3b8962f40
 
@@ -41,6 +41,6 @@ Get DNS views from the netbox-dns plugin
 param ([int]$ID)
 $Endpoint = "plugins/netbox-dns/views"
 if ($ID) { $Endpoint += "/$ID" }
-Get-NetboxResult -baseUrl $baseUrl -token $Token -Endpoint $Endpoint
+Get-NetboxResult -Endpoint $Endpoint
 
 

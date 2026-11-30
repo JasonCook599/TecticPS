@@ -1,6 +1,6 @@
 <#PSScriptInfo
 
-.VERSION 1.0.2
+.VERSION 1.0.4
 
 .GUID 046374a2-9109-46ad-963f-3b63de149fc0
 
@@ -41,6 +41,8 @@ Get DNS zone from the netbox-dns plugin
 param ([int]$ID)
 $Endpoint = "plugins/netbox-dns/zones"
 if ($ID) { $Endpoint += "/$ID" }
-Get-NetboxResult -baseUrl $baseUrl -token $Token -Endpoint $Endpoint
+Get-NetboxResult -Endpoint $Endpoint
+
+
 
 
