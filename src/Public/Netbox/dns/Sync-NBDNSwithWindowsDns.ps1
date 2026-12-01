@@ -1,6 +1,6 @@
 <#PSScriptInfo
 
-.VERSION 1.0.2
+.VERSION 1.0.4
 
 .GUID d0fb264e-9af1-41c0-a450-07209b948336
 
@@ -31,18 +31,14 @@
 
 
 #>
-
 #Requires -Module PowerNetbox
-#Requires -Module PowerNetbox
-
 <#
 
 .DESCRIPTION
 Sync Netbox DNS with Windows DNS.
 
 #>
-#Requires -module PowerNetbox
-[CmdletBinding()]
+[CmdletBinding(SupportsShouldProcess = $true)]
 param (
   [ValidateSet('Create', 'Update', 'Delete')]
   [string[]]$Actions,
@@ -226,7 +222,7 @@ foreach ($ZoneName in $NetboxZones ) {
         }
 
         Write-Debug "[$ZoneName] $($Record.name) changing to $($Record.value)."
-        Set-DnsServerResourceRecord -NewInputObject $AdRecordNew -OldInputObject $AdRecord -ZoneName $ZoneName -ComputerName $ComputerName -PassThru -WhatIf
+        Set-DnsServerResourceRecord -NewInputObject $AdRecordNew -OldInputObject $AdRecord -ZoneName $ZoneName -ComputerName $ComputerName -PassThru
        
       }
       elseif (
@@ -235,21 +231,21 @@ foreach ($ZoneName in $NetboxZones ) {
       ) {
         Write-Debug "[$ZoneName] $($Record.name) does not exist in AD." 
         if ($Record.type -eq "A") {
-          Add-DnsServerResourceRecord -ComputerName $ComputerName -WhatIf -ZoneName $ZoneName -Name $Record.name -A -IPv4Address $Record.value
+          Add-DnsServerResourceRecord -ComputerName $ComputerName -ZoneName $ZoneName -Name $Record.name -A -IPv4Address $Record.value
         }
         elseif ($Record.type -eq "AAAA") {
-          Add-DnsServerResourceRecord -ComputerName $ComputerName -WhatIf -ZoneName $ZoneName -Name $Record.name -AAAA -IPv6Address $Record.value
+          Add-DnsServerResourceRecord -ComputerName $ComputerName -ZoneName $ZoneName -Name $Record.name -AAAA -IPv6Address $Record.value
         }
         elseif ($Record.type -eq "CNAME") {
-          Add-DnsServerResourceRecord -ComputerName $ComputerName -WhatIf -ZoneName $ZoneName -Name $Record.name -CName -HostNameAlias $Record.value
+          Add-DnsServerResourceRecord -ComputerName $ComputerName -ZoneName $ZoneName -Name $Record.name -CName -HostNameAlias $Record.value
         }
         elseif ($Record.type -eq "PTR") {
-          Add-DnsServerResourceRecord -ComputerName $ComputerName -WhatIf -ZoneName $ZoneName -Name $Record.name -Ptr -PtrDomainName $Record.value
+          Add-DnsServerResourceRecord -ComputerName $ComputerName -ZoneName $ZoneName -Name $Record.name -Ptr -PtrDomainName $Record.value
         } 
         elseif ($Record.type -eq "SRV") {
           $SRV = ConvertFrom-DnsSrvRecord $Record.value
           if ( $SRV ) {
-            Add-DnsServerResourceRecord -ComputerName $ComputerName -WhatIf -ZoneName $ZoneName -Name $Record.name -Srv  -DomainName $SRV.Target -Port $SRV.Port -Priority $SRV.Priority -Weight $SRV.Weight
+            Add-DnsServerResourceRecord -ComputerName $ComputerName -ZoneName $ZoneName -Name $Record.name -Srv  -DomainName $SRV.Target -Port $SRV.Port -Priority $SRV.Priority -Weight $SRV.Weight
           }
           else { continue }
         }
@@ -281,7 +277,7 @@ foreach ($ZoneName in $NetboxZones ) {
           else {
             Write-Debug "[$ZoneName] $($DuplicateAdRecord.HostName) with value of $DuplicateRecordValue does not match a Netbox record. Deleting."
             if ($Actions -contains "Delete") {
-              $DuplicateAdRecord | Remove-DnsServerResourceRecord @DnsServerResourceRecord -WhatIf 
+              $DuplicateAdRecord | Remove-DnsServerResourceRecord @DnsServerResourceRecord
             }
           }
         }
@@ -303,7 +299,7 @@ foreach ($ZoneName in $NetboxZones ) {
           continue
         }
         Write-Debug "[$ZoneName] $($Record.HostName) will be deleted because it does not exist in Netbox." 
-        $Record | Remove-DnsServerResourceRecord @DnsServerResourceRecord -WhatIf 
+        $Record | Remove-DnsServerResourceRecord @DnsServerResourceRecord
       }
     }
     else { Write-Verbose "[$ZoneName] No extra records to delete." }
@@ -311,4 +307,3 @@ foreach ($ZoneName in $NetboxZones ) {
 
   #endregion 
 }
-

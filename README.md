@@ -1,5 +1,11 @@
 # TecticPS
 
+## Install
+
+```PowerShell
+Install-Module -Name TecticPS
+```
+
 ## Introduction
 
 This is a collection of scripts used for day to day management of IT resources.
