@@ -8688,7 +8688,7 @@ Return $Results
 function Set-AzureAdPhoto {
 <#PSScriptInfo
 
-.VERSION 1.1.24
+.VERSION 1.1.26
 
 .GUID 688addc9-7585-4953-b9ab-c99d55df2729
 
@@ -8698,88 +8698,58 @@ function Set-AzureAdPhoto {
 
 .COPYRIGHT Copyright (c) TectTectic
 
-.TAGS
+.TAGS 
 
-.LICENSEURI
+.LICENSEURI 
 
-.PROJECTURI
+.PROJECTURI 
 
-.ICONURI
+.ICONURI 
 
 .EXTERNALMODULEDEPENDENCIES 
 
-.REQUIREDSCRIPTS
+.REQUIREDSCRIPTS 
 
-.EXTERNALSCRIPTDEPENDENCIES
+.EXTERNALSCRIPTDEPENDENCIES 
 
 .RELEASENOTES
 
 .PRIVATEDATA
 
-#> 
+#>
 
 <#
-.SYNOPSIS
-This will upload all profile photos to Office 365.
 
 .DESCRIPTION
 This will upload all profile photos to Office 365. It will match the filename to the mailbox identity. This can be used along with Set-AdPhotos to sync photos with Active Directory.
 
+.SYNOPSIS
+This will upload all profile photos to Office 365.
 .PARAMETER Photos
 An array of photos to process. Photo names should match the user principal name, excluding the file extension.
-
-.PARAMETER TenantId
-The Azure AD tenant id. If not specified, it will try and use the current user's tenant.
-
-.PARAMETER ClientId
-When authenticating as an application, the ClientId of that application.
-
-.PARAMETER Certificate
-When authenticating as an application, the certificate used for authentication.
-
 .PARAMETER Substitute
 An array of substitutions to make in the between the file name and the user principal name. Can be used to upload for guest accounts.
-
 .PARAMETER Suffix
 The suffix to add to the end of the mailbox identity. Can be used to upload for guest accounts.
-
 .EXAMPLE
 Set-AzureAdPhoto -Path C:\Photos\
-
 .EXAMPLE
 Set-AzureAdPhoto -Path C:\Photos\ -Suffix "_fabrikam.com#EXT#@contoso.com"
-
 .LINK
 https://www.michev.info/Blog/Post/3908/updating-your-profile-photo-as-guest-via-the-microsoft-graph-sdk-for-powershell
 #>
 [CmdletBinding(SupportsShouldProcess = $true)]
 Param(
   $Photos = (Get-ChildItem -Recurse -File),
-  [guid]$TenantId,
-  [guid]$ClientId,
-  [System.Security.Cryptography.X509Certificates.X509Certificate]$Certificate,
   [hashtable]$Substitute,
   [string]$Suffix
 )
 
 try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
-Requires Microsoft.Graph.Users
-
 $MgContext = Get-MgContext
-$ConnectMgGraph = @{}
-if ($TenantId) { $ConnectMgGraph.TenantId = $TenantId }
-if ($ClientId -and $Certificate) {
-  $ConnectMgGraph.ClientId = $ClientId
-  $ConnectMgGraph.Certificate = $Certificate
-}
-elseif ($ClientId -or $Certificate) { throw "You must specify both or neither -ClientId and -Certificate" }
-else { $ConnectMgGraph.Scopes = "User.ReadWrite.All" }
-
-while (($TenantId -and $MgContext.TenantId -ne $TenantId) -or $MgContext.Scopes -notcontains "User.ReadWrite.All") {
-  Connect-MgGraph @ConnectMgGraph | Write-Verbose
-  $MgContext = Get-MgContext
-}
+if (-not $MgContext) { throw 'Please run Connect-MgGraph -Scopes "User.ReadWrite.All"' } 
+elseif ($MgContext.Scopes -notcontains "User.ReadWrite.All") { throw "This script requires the User.ReadWrite.All scope." }
 
 $Photos | ForEach-Object {
   $count++ ; Progress -Index $count -Total $Photos.count -Activity "Uploading profile photos." -Name $_.Name
@@ -13049,7 +13019,7 @@ Get-NetboxResult -Endpoint $Endpoint
 function Sync-NBDNSwithWindowsDns {
 <#PSScriptInfo
 
-.VERSION 1.0.6
+.VERSION 1.0.8
 
 .GUID d0fb264e-9af1-41c0-a450-07209b948336
 
@@ -13103,7 +13073,7 @@ param (
 Write-Debug "Defining supported record types."
 [array]$SupportedRecordTypes = @("A", "AAAA", "CNAME", "PTR", "SRV")
 
-if (-not (Test-NBAPIConnected)) { throw "Please Connect-NBAPI" } 
+if (-not (Test-NBAPIConnected)) { throw "Please run Connect-NBAPI" } 
 
 if (-not ($NetboxRecords -and $SkipFetch)) { $NetboxRecords = Get-NBDNSRecords -View Internal -Fields id, type, name, fqdn, value, ttl, "absolute_value", zone }
 
