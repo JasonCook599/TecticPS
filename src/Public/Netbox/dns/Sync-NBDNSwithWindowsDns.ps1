@@ -1,6 +1,6 @@
 <#PSScriptInfo
 
-.VERSION 1.0.6
+.VERSION 1.0.8
 
 .GUID d0fb264e-9af1-41c0-a450-07209b948336
 
@@ -58,7 +58,7 @@ param (
 Write-Debug "Defining supported record types."
 [array]$SupportedRecordTypes = @("A", "AAAA", "CNAME", "PTR", "SRV")
 
-if (-not (Test-NBAPIConnected)) { throw "Please Connect-NBAPI" } 
+if (-not (Test-NBAPIConnected)) { throw "Please run Connect-NBAPI" } 
 
 if (-not ($NetboxRecords -and $SkipFetch)) { $NetboxRecords = Get-NBDNSRecords -View Internal -Fields id, type, name, fqdn, value, ttl, "absolute_value", zone }
 
@@ -316,6 +316,8 @@ foreach ($ZoneName in $NetboxZones ) {
 
   #endregion 
 }
+
+
 
 
 
