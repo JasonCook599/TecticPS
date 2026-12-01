@@ -1,6 +1,6 @@
 <#PSScriptInfo
 
-.VERSION 1.0.5
+.VERSION 1.0.6
 
 .GUID d0fb264e-9af1-41c0-a450-07209b948336
 
@@ -40,7 +40,7 @@
 Sync Netbox DNS with Windows DNS.
 
 #>
-[CmdletBinding()]
+[CmdletBinding(SupportsShouldProcess = $true)]
 param (
   [ValidateSet('Create', 'Update', 'Delete')]
   [string[]]$Actions,
@@ -249,7 +249,7 @@ foreach ($ZoneName in $NetboxZones ) {
           Add-DnsServerResourceRecord -ComputerName $ComputerName -WhatIf:$WhatIfPreference -ZoneName $ZoneName -Name $Record.name -CName -HostNameAlias $Record.value
         }
         elseif ($Record.type -eq "PTR") {
-          Add-DnsServerResourceRecord -ComputerName $ComputerName -WhatIf -ZoneName $ZoneName -Name $Record.name -Ptr -PtrDomainName $Record.value
+          Add-DnsServerResourceRecord -ComputerName $ComputerName -WhatIf:$WhatIfPreference -ZoneName $ZoneName -Name $Record.name -Ptr -PtrDomainName $Record.value
         } 
         elseif ($Record.type -eq "SRV") {
           $SRV = ConvertFrom-DnsSrvRecord $Record.value
@@ -316,5 +316,6 @@ foreach ($ZoneName in $NetboxZones ) {
 
   #endregion 
 }
+
 
 
