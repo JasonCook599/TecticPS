@@ -1,6 +1,6 @@
 <#PSScriptInfo
 
-.VERSION 1.0.8
+.VERSION 1.0.9
 
 .GUID 7e5f0eae-b0a0-4a32-b318-fe51695f9de3
 
@@ -47,6 +47,12 @@ The key that contains the password value.
 #>
 [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSAvoidUsingPlainTextForPassword', '', Justification = 'The PasswordKey variable is used to store the password key, not the password itself.')]
 param (
+  [Parameter(Mandatory, ParameterSetName = 'CliXml')]
+  [string]$CliXml,
+
+  [Parameter(Mandatory, ParameterSetName = 'CliXmlSecureString')]
+  [securestring]$CliXmlSecureString,
+  
   [Parameter(Mandatory, ParameterSetName = 'Json', Position = 0)]
   [ValidateScript(
     { Test-Json -Json $_ },
@@ -58,6 +64,7 @@ param (
   [securestring]$JsonSecureString,
 
   [string]$UsernameKey = "Username",
+
   [string]$PasswordKey = "Password"
 )
 
@@ -65,6 +72,11 @@ if ($JsonSecureString) {
   Write-Debug "Converting JsonSecureString to Json"
   [string]$Json = ConvertFrom-SecureString -AsPlainText $JsonSecureString 
 }
+elseif ($CliXmlSecureString) {
+  Write-Debug "Converting CliXmlSecureString to CliXml"
+  [string]$CliXml = ConvertFrom-SecureString -AsPlainText $CliXmlSecureString 
+}
+
 if ($Json) {
   Write-Debug "Converting JsonSecureString to Json"
   [hashtable]$Data = $Json | ConvertFrom-Json -AsHashtable
@@ -74,16 +86,19 @@ if ($Json) {
   
   Write-Debug "Getting password"
   [securestring]$Password = $Data.$PasswordKey | ConvertTo-SecureString -AsPlainText
+}
+elseif ($CliXml) {
+  $Data = ConvertFrom-CliXml $CliXml
+  Write-Debug "Getting username"
+  [string]$Username = $Data.$UsernameKey
   
-  Write-Debug "Returning credential"
-  return [pscredential]::new($Username, $Password)
+  Write-Debug "Getting password"
+  [securestring]$Password = $Data.$PasswordKey | ConvertTo-SecureString -AsPlainText
 }
 else {
   throw "Invalid input data"
 }
 
-
-
-
-
+Write-Debug "Returning credential"
+return [pscredential]::new($Username, $Password)
 

@@ -57,7 +57,7 @@ param(
   [Parameter(Mandatory = $true, ValueFromPipeline = $true)][System.Management.Automation.PSCredential]$credential
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 if (!(Get-Command Get-MsalToken)) { Install-Module -name MSAL.PS -Force -AcceptLicense }
 try { return (Get-MsalToken -ClientId $credential.UserName -ClientSecret $credential.Password -TenantId $tenantID) } # Authenticate and Get Tokens
@@ -107,7 +107,7 @@ param(
   [string][Parameter(Position = 0, Mandatory = $true)]$ComputerName
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 try { $Session = (Get-CimSession -ComputerName $ComputerName -ErrorAction SilentlyContinue)[0] }
 catch { $Session = (New-CimSession -ComputerName $ComputerName) }
@@ -220,7 +220,7 @@ param(
   [Parameter(Mandatory = $true, ValueFromPipeline = $true)][string]$Date
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 $global:myToken = AuthN -credential $Credential -tenantID $TenantId # Refresh Access Token
 
 try {
@@ -283,7 +283,7 @@ param(
   [string]$ID
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 $global:myToken = AuthN -credential $Credential -tenantID $TenantId # Refresh Access Token
 
@@ -448,7 +448,7 @@ param(
   [ValidateSet("N", "D", "B", "P")][string]$Format = "B"
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 $Guid = [System.Guid]::empty
 If ([System.Guid]::TryParse($String, [System.Management.Automation.PSReference]$Guid)) {
   $Guid = [System.Guid]::Parse($String)
@@ -604,7 +604,7 @@ param(
   [string]$PSEditionMessage = "You are running the $($PSVersionTable.PSEdition) edition. $PsEditionName is required."
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 <#
 #>
 
@@ -710,7 +710,7 @@ param(
   [Parameter(ValuefromPipeline = $True)][ValidateSet("Single" , "Multiple")][string]$Mode = "Single"
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 if ($Packages.count -gt 1) {
   $SelectedPackage = $Packages | Out-GridView -OutputMode $Mode -Title $Title
@@ -916,7 +916,7 @@ param(
   [ValidatePattern("^((?!-)[a-zA-Z0-9-]{1,63}(?<!-)\.)+([a-zA-Z0-9-]{2,63})$", ErrorMessage = "{0} is not a valid domain name.")][Parameter(Mandatory = $true)][string]$DomainsAllowedToLogin
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 if ($PSCmdlet.ShouldProcess($DomainsAllowedToLogin, 'Install Google Cloud Credential Provider for Windows')) {
 
@@ -1034,7 +1034,7 @@ param(
   [ValidateSet("configure", "download", $null)][string]$Mode = "configure"
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 while (!$InstallerPath) { $InstallerPath = Read-Host -Prompt "Enter the installer path." }
 if (!(Test-Path $InstallerPath)) { throw "Installer path is not valid" }
@@ -1145,7 +1145,7 @@ param(
   [switch]$Uninstall
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 if (-NOT([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole] "Administrator")) {
   Write-Warning -Message "The script requires elevation"
@@ -1321,7 +1321,7 @@ param(
   [string]$Scope = "--scope machine"
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 return $Apps | ForEach-Object {
   If ($PSCmdlet.ShouldProcess($_, "winget install")) {
     Start-Process -FilePath "winget" -ArgumentList "install $_ $Scope" -NoNewWindow -Wait
@@ -1385,7 +1385,7 @@ param(
   [string]$Drive = $env:SystemDrive
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 $Files = "install.exe", "install.res.1028.dll", "install.res.1031.dll", "install.res.1033.dll", "install.res.1036.dll", "install.res.1040.dll", "install.res.1041.dll", "install.res.1042.dll", "install.res.2052.dll", "install.res.3082.dll", "vcredist.bmp", "globdata.ini", "install.ini", "eula.1028.txt", "eula.1031.txt", "eula.1033.txt", "eula.1036.txt", "eula.1040.txt", "eula.1041.txt", "eula.1042.txt", "eula.2052.txt", "eula.3082.txt", "VC_RED.MSI", "VC_RED.cab"
 Foreach ($File in $Files) { Remove-Item $Drive\$File -ErrorAction SilentlyContinue }
@@ -1559,7 +1559,7 @@ param(
   [string]$Algorithm = "SHA256"
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 Get-ChildItem -File -Path $Path -Filter $Filter | ForEach-Object {
   If (([System.IO.Path]::GetExtension($_.FullName) -like ".ps*1")) { Set-AuthenticodeSignature -FilePath $_.FullName -Certificate $Certificate }
@@ -1638,7 +1638,7 @@ param(
   $Certificates = (Get-ChildItem -File -Path $Path -Filter $Filter)
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 ForEach ($Certificate in $Certificates) {
   $count++ ; Progress -Index $count -Total @($Certificates).count -Activity "Resizing images." -Name $Certificate.Name
@@ -1820,7 +1820,7 @@ param(
   $Templates
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 Requires -Modules PSPKI
 
 if (-not $Templates) { throw "You must specify the templates to search for." }
@@ -1891,7 +1891,7 @@ Param(
   [system.io.fileinfo[]]$FilePath
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 If ($PSCmdlet.ShouldProcess($FilePath, "Remove-AuthenticodeSignature")) {
   try {
@@ -2016,7 +2016,7 @@ param(
   }
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 $Files = @()
 $Results = @()
@@ -2070,7 +2070,7 @@ param(
   [ValidateSet("Lenovo")][string]$Manufacturer = "Lenovo"
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 Push-Location $Path
 
@@ -2142,7 +2142,7 @@ Param(
   [Parameter(ValueFromPipeline = $true)][System.DateTime]$Date = (Get-Date)
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 If ($PSCmdlet.ShouldProcess($Path)) {
   try { return (Get-ChildItem $Path -ErrorAction Stop).LastWriteTime = $Date }
@@ -2205,7 +2205,7 @@ param(
   [ValidateRange(1, [int]::MaxValue)][int]$Keep = 10
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 Get-ChildItem $Path -Directory | Sort-Object CreationTime -Descending | Select-Object -Skip $Keep | ForEach-Object {
   If ($PSCmdlet.ShouldProcess("$_", "Trim-Folder -Keep $Keep")) {
@@ -2311,7 +2311,7 @@ param(
   [switch]$Recurse
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 Begin {
   #Prevent Confirmation on each Write-Debug command when using -Debug
   If ($PSBoundParameters['Debug']) {
@@ -2507,7 +2507,7 @@ param(
   [SecureString]$Password
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 $Arguments = ("-m all", ("-f " + $Path), "-o export", "-i 1")
 if ($Password) { $Arguments += "-p $([System.Runtime.InteropServices.Marshal]::PtrToStringAuto([System.Runtime.InteropServices.Marshal]::SecureStringToBSTR($Password)))" }
@@ -2614,7 +2614,7 @@ param(
   }
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 foreach ($Hostname in $ImportRules) {
   $count++ ; Progress -Index $count -Total $ImportRules.count -Activity "Generating ZTNA destination rules" -Name $Hostname.name
@@ -2709,7 +2709,7 @@ param(
   [SecureString]$Password
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 $Arguments = ("-m all", ("-f " + $Path), "-o import", "-i 1")
 if ($Password) { $Arguments += "-p $([System.Runtime.InteropServices.Marshal]::PtrToStringAuto([System.Runtime.InteropServices.Marshal]::SecureStringToBSTR($Password)))" }
@@ -3002,7 +3002,7 @@ param(
 '
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 function BuildConfig {
     Param(
@@ -3810,7 +3810,7 @@ param(
   [switch]$SkipPull, [switch]$SkipPush
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 if (-not [version]$Version) {
   Write-Verbose "Version not specified. Generating from module."
@@ -3879,7 +3879,7 @@ param(
   [ValidateScript( { Test-Path $_ -PathType Container })][string]$Path
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 if ($Path) { Push-Location -Path $Path }
 git clean -fd
@@ -3949,6 +3949,77 @@ else {
   return $false 
 }
 }
+function Format-PhoneNumber {
+<#PSScriptInfo
+
+.VERSION 1.0.1
+
+.GUID fd771194-b727-4765-97a6-f7377caf9054
+
+.AUTHOR Jason Cook
+
+.COMPANYNAME Tectic
+
+.COPYRIGHT Copyright (c) Tectic 2026
+
+.TAGS 
+
+.LICENSEURI 
+
+.PROJECTURI 
+
+.ICONURI 
+
+.EXTERNALMODULEDEPENDENCIES 
+
+.REQUIREDSCRIPTS 
+
+.EXTERNALSCRIPTDEPENDENCIES 
+
+.RELEASENOTES
+
+.PRIVATEDATA
+
+#>
+<#
+
+.DESCRIPTION
+Remove invalid characters from a phone number. By default, the following characters will be allowed.
+  - + only at the start of the string
+  - 0-9
+  - ,
+  - *
+  - #
+  - ;
+
+.PARAMETER PhoneNumber
+A list of phone numbers to alow.
+#>
+[CmdletBinding()]
+param (
+  [Parameter(Mandatory, ValueFromPipeline)]
+  [string[]]$PhoneNumber,
+  [switch]$RemovePlus,
+  [switch]$RemoveStar,
+  [switch]$RemovePound,
+  [switch]$RemovePause,
+  [switch]$RemoveWait
+)
+begin {
+  [string]$AllowedCharacters = "0-9"
+  if (-not $RemovePlus) { $AllowedCharacters += "+" }
+  if (-not $RemoveStar) { $AllowedCharacters += "*" }
+  if (-not $RemovePound) { $AllowedCharacters += "#" }
+  if (-not $RemovePause) { $AllowedCharacters += "," }
+  if (-not $RemoveWait) { $AllowedCharacters += ";" }
+}
+
+process {
+  foreach ($Number in $PhoneNumber) {
+    ($Number -replace "[^$AllowedCharacters]", '') -replace '(?<!^)\+', ''
+  }
+}
+}
 function New-Password {
 <#PSScriptInfo
 
@@ -4003,7 +4074,7 @@ param(
   [int]$Symbols = 2
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 Add-Type -AssemblyName System.Web
 
@@ -4066,7 +4137,7 @@ param(
   $Characters = "abcdefghiklmnoprstuvwxyzABCDEFGHKLMNOPRSTUVWXYZ1234567890!@#$%^&*()_+-=[]\{}|;:,./<>?"
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 $Random = 1..$Length | ForEach-Object { Get-Random -Maximum $Characters.length }
 $private:ofs = ""
@@ -4182,7 +4253,7 @@ param(
   [switch]$Preview
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 Get-ChildItem -File -Path $Path | ForEach-Object {
   If (!$Format) { $Format = [System.IO.Path]::GetExtension($_.Name) }
@@ -4308,7 +4379,7 @@ param(
   [ValidateScript( { Test-Path -Path $_ -PathType Leaf })][string]$Magick = ((Get-Command magick).Source)
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 If (!(Get-Command magick -ErrorAction SilentlyContinue)) {
   Write-Error "magick.exe is not available in your PATH."
@@ -4426,7 +4497,7 @@ param(
   [switch]$All
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 if (-not $Json) { throw "Json file not found." }
 ForEach ($Image in $Path) {
@@ -4491,7 +4562,7 @@ param(
   [Parameter(Mandatory = $true)][uri]$Uri
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 Test-Admin -Warn -Message "You do not have Administrator rights to run this script! This may not work correctly." | Out-Null
 Invoke-WebRequest -OutFile $Path -Uri $Uri -ErrorAction SilentlyContinue
@@ -4694,7 +4765,7 @@ param(
   [switch]$LockScreen
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 Test-Admin -Throw -Message "You must be an administrator to modify the default wallpapers." | Out-Null
 
@@ -4823,7 +4894,7 @@ param(
   [ValidateSet('Fill', 'Fit', 'Stretch', 'Tile', 'Center', 'Span')][string]$Style = "Fit"
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 $WallpaperStyle = Switch ($Style) {
   "Fill" { "10" }
@@ -4907,7 +4978,7 @@ param(
   $FileSize
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 Add-Type -AssemblyName System.Drawing
 $Results = @()
 $Photos | ForEach-Object {
@@ -4978,7 +5049,7 @@ param(
   [ValidateSet("IPv4", "IPv6")][string]$AddressFamily = "IPv4"
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 $Addresses = Get-IpamAddress -CimSession (CimSession $ComputerName) -AddressFamily $AddressFamily | Where-Object AssignmentType -like Reserved | Sort-Object @{e = { $_.IpAddress.Address } }
 if ($SkipExpired) { $Addresses = $Addresses | Where-Object ExpiryStatus -ne Expired }
@@ -5078,7 +5149,7 @@ param(
   [ValidateSet("Subnet", "Range", "Addresses", IgnoreCase = $true)][array][Parameter(Position = 0, Mandatory = $true)]$Actions
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 if ($Actions -contains "Subnet" -or $Actions -contains "Range") {
   (Import-Csv -Path $Path) | Foreach-object {
@@ -5153,7 +5224,7 @@ param(
   $Reservations = (Get-IpamReservations -ManagedByService $ManagedByService -ComputerName $ComputerName -ServiceInstance $ServiceInstance)
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 $ConfigScript = ""
 foreach ($Firewall in $Reservations.name | Sort-Object | Get-Unique ) {
@@ -5267,7 +5338,7 @@ param(
   }
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 switch ($PSCmdlet.ParameterSetName) {
   Multiple { $ResourceUri = "/exports?page[number]=1&sort=$Sort&page[size]=$Count" }
@@ -5334,7 +5405,7 @@ param(
   [ValidateScript( { Test-Path -Path $_ -Isvalid })]$Path
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 Write-Verbose "Validating Uri: $Uri"
 [System.URI]$Uri = $Export.attributes."download-url"
@@ -5423,7 +5494,7 @@ param(
   [string]$Server
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 $Arguments = @{}
 if ($SearchBase) { $Arguments.SearchBase = $SearchBase }
@@ -5515,7 +5586,7 @@ param(
   [string]$Filter = "*"
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 $Arguments = @{}
 if ($Properties) { $Arguments.Properties = $Properties }
@@ -5740,7 +5811,7 @@ param(
   [string]$DestinationFilter = "*"
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 $Source = @{}
 if ($SourceSearchBase) { $Source.SearchBase = $SourceSearchBase }
@@ -5865,7 +5936,7 @@ param(
 
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 Get-ADUser -Filter * -SearchBase $Path | Set-ADUser -Enabled $false
 [System.Collections.ArrayList]$Results = @()
@@ -5964,7 +6035,7 @@ param(
   $Path
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 [System.Collections.ArrayList]$Results = @()
 
@@ -6092,7 +6163,7 @@ param(
   [PSCredential]$Credentials = (New-Object System.Management.Automation.PSCredential -ArgumentList $User, $SecurePassword)
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 if ($OU) { Add-Computer -DomainName $Domain -Credential $Credentials -Force -OU $OU }
 else { Add-Computer -DomainName $Domain -Credential $Credentials -Force }
@@ -6193,7 +6264,7 @@ param(
   $Preserve = $true
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 Test-Admin -Warn -Message "You likely need to must be an administrator to change permissions." | Out-Null
 
@@ -6320,7 +6391,7 @@ param(
   [string]$SearchBase
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 Test-Admin -Warn -Message "You are not running as an admin. Results may be incomplete."
 
@@ -6416,7 +6487,7 @@ param(
   [string]$SearchBase
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 Test-Admin -Warn -Message "You are not running as an admin. Results may be incomplete."
 
@@ -6544,7 +6615,7 @@ param(
   [string]$SearchBase
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 Test-Admin -Warn -Message "You are not running as an admin. Results may be incomplete."
 
@@ -6600,7 +6671,7 @@ param(
   [Parameter(Mandatory = $true)][string]$Sid
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 return [ADSI]"LDAP://<SID=$Sid>"
 }
@@ -6653,7 +6724,7 @@ param(
   $SearchBase
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 $Results = @()
 Get-ADGroup -SearchBase $SearchBase -Filter * -Properties Description | ForEach-Object {
   $MembersString = (Get-ADGroupMember -Identity $_.DistinguishedName).Name -join ";"
@@ -6717,7 +6788,7 @@ param(
   $Filter = "ipphone -like `"*`""
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 $Results = Get-ADUser -Properties name, ipPhone, Company, Title, Department, DistinguishedName -Filter $Filter | Where-Object msExchHideFromAddressLists -ne $true | Select-Object name, ipPhone, Company, Title, Department | Sort-Object -Property Company, name
 if ($Path) { $Results | Export-Csv -NoTypeInformation -Path $Path }
@@ -6775,7 +6846,7 @@ param(
   [string]$Show
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 $Results = @()
 Get-ADComputer -Filter $Filter -Properties ms-Mcs-AdmPwd | Sort-Object ms-Mcs-AdmPwd, Name | ForEach-Object {
@@ -6849,7 +6920,7 @@ param(
   $Domains = (Get-AdForest -Identity $ForestName | Select-Object -ExpandProperty Domains)
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 try {
   ## Find all domains in the forest
@@ -6986,7 +7057,7 @@ param(
   [string]$Show
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 function ParseDate {
   param($Date)
@@ -7422,7 +7493,7 @@ param(
   $Properties = @("ProxyAddresses", "mail", "mailNickname", "ipPhone", "telephoneNumber")
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 $SetAdOptions = @{
   Verbose = $VerbosePreference
@@ -7549,7 +7620,7 @@ Param(
   [array]$Users = (Get-ChildItem $Path -File)
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 Test-Admin -Warn -Message "You are not running this script as an administrator. It may not work as expected." | Out-null
 foreach ($User in $Users) {
@@ -7641,7 +7712,7 @@ param(
   [Parameter(Mandatory = $true)]$Group
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 Begin {
   if ($Group.SID) {
     $ADGroup = $Group
@@ -7823,7 +7894,7 @@ param(
   [array]$NoExchange = (Get-ADGroupMember -Recursive -Identity "Office 365-No Exchange" | ForEach-Object { Get-ADUser -Identity $_.SamAccountName } | Select-Object userPrincipalName)
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 [System.Collections.ArrayList]$Results = @()
 $count = 1; $PercentComplete = 0;
@@ -8018,7 +8089,7 @@ param(
   $Skus = ("ATP_ENTERPRISE", "ATP_ENTERPRISE", "ENTERPRISEPACK")
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 Requires -Module MSOnline
 
@@ -8111,7 +8182,7 @@ param(
   $SortKey = $Properties[0]
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 return Get-MsolUser -All  | Sort-Object $SortKey | Select-Object $Properties
 }
@@ -8172,7 +8243,7 @@ param(
   $SortKey = $Properties[0]
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 return Get-AzureADUser -Filter $Filter | Where-Object $WhereObject | Sort-Object $SortKey | Select-Object $Properties
 }
@@ -8408,7 +8479,7 @@ param(
   [switch]$GetLastSignIn
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 Requires -Modules MSAL.PS
 
@@ -8550,7 +8621,7 @@ param(
   $Skus = (Get-MgSubscribedSku)
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 Requires -Module MSOnline
 $Results = @()
@@ -8661,7 +8732,7 @@ param(
 
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 $SkipSendingInvitation = -not $SkipSendingInvitation
 $SkipResettingRedemtion = -not $SkipResettingRedemtion
@@ -8688,7 +8759,7 @@ Return $Results
 function Set-AzureAdPhoto {
 <#PSScriptInfo
 
-.VERSION 1.1.24
+.VERSION 1.1.26
 
 .GUID 688addc9-7585-4953-b9ab-c99d55df2729
 
@@ -8698,88 +8769,58 @@ function Set-AzureAdPhoto {
 
 .COPYRIGHT Copyright (c) TectTectic
 
-.TAGS
+.TAGS 
 
-.LICENSEURI
+.LICENSEURI 
 
-.PROJECTURI
+.PROJECTURI 
 
-.ICONURI
+.ICONURI 
 
 .EXTERNALMODULEDEPENDENCIES 
 
-.REQUIREDSCRIPTS
+.REQUIREDSCRIPTS 
 
-.EXTERNALSCRIPTDEPENDENCIES
+.EXTERNALSCRIPTDEPENDENCIES 
 
 .RELEASENOTES
 
 .PRIVATEDATA
 
-#> 
+#>
 
 <#
-.SYNOPSIS
-This will upload all profile photos to Office 365.
 
 .DESCRIPTION
 This will upload all profile photos to Office 365. It will match the filename to the mailbox identity. This can be used along with Set-AdPhotos to sync photos with Active Directory.
 
+.SYNOPSIS
+This will upload all profile photos to Office 365.
 .PARAMETER Photos
 An array of photos to process. Photo names should match the user principal name, excluding the file extension.
-
-.PARAMETER TenantId
-The Azure AD tenant id. If not specified, it will try and use the current user's tenant.
-
-.PARAMETER ClientId
-When authenticating as an application, the ClientId of that application.
-
-.PARAMETER Certificate
-When authenticating as an application, the certificate used for authentication.
-
 .PARAMETER Substitute
 An array of substitutions to make in the between the file name and the user principal name. Can be used to upload for guest accounts.
-
 .PARAMETER Suffix
 The suffix to add to the end of the mailbox identity. Can be used to upload for guest accounts.
-
 .EXAMPLE
 Set-AzureAdPhoto -Path C:\Photos\
-
 .EXAMPLE
 Set-AzureAdPhoto -Path C:\Photos\ -Suffix "_fabrikam.com#EXT#@contoso.com"
-
 .LINK
 https://www.michev.info/Blog/Post/3908/updating-your-profile-photo-as-guest-via-the-microsoft-graph-sdk-for-powershell
 #>
 [CmdletBinding(SupportsShouldProcess = $true)]
 Param(
   $Photos = (Get-ChildItem -Recurse -File),
-  [guid]$TenantId,
-  [guid]$ClientId,
-  [System.Security.Cryptography.X509Certificates.X509Certificate]$Certificate,
   [hashtable]$Substitute,
   [string]$Suffix
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
-
-Requires Microsoft.Graph.Users
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 $MgContext = Get-MgContext
-$ConnectMgGraph = @{}
-if ($TenantId) { $ConnectMgGraph.TenantId = $TenantId }
-if ($ClientId -and $Certificate) {
-  $ConnectMgGraph.ClientId = $ClientId
-  $ConnectMgGraph.Certificate = $Certificate
-}
-elseif ($ClientId -or $Certificate) { throw "You must specify both or neither -ClientId and -Certificate" }
-else { $ConnectMgGraph.Scopes = "User.ReadWrite.All" }
-
-while (($TenantId -and $MgContext.TenantId -ne $TenantId) -or $MgContext.Scopes -notcontains "User.ReadWrite.All") {
-  Connect-MgGraph @ConnectMgGraph | Write-Verbose
-  $MgContext = Get-MgContext
-}
+if (-not $MgContext) { throw 'Please run Connect-MgGraph -Scopes "User.ReadWrite.All"' } 
+elseif ($MgContext.Scopes -notcontains "User.ReadWrite.All") { throw "This script requires the User.ReadWrite.All scope." }
 
 $Photos | ForEach-Object {
   $count++ ; Progress -Index $count -Total $Photos.count -Activity "Uploading profile photos." -Name $_.Name
@@ -8927,7 +8968,7 @@ param(
   [switch]$SetPrimary
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 Set-UnifiedGroup -Identity $-Identity -EmailAddresses: @{Add = $EmailAddress }
 If ($SetPrimary) { Set-UnifiedGroup -Identity $-Identity -PrimarySmtpAddress  $EmailAddress }
@@ -9046,7 +9087,7 @@ Param(
   [string]$ResultsFile
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 $Results = @()
 
@@ -9194,7 +9235,7 @@ param(
   $DistributionGroups = (Get-DistributionGroup -Resultsize Unlimited)
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 foreach ($Mailbox in $Mailboxes) {
   $count1++ ; Progress -Index $count1 -Total $Mailboxes.count -Activity "Tickling mailboxes. Step 1 of 3" -Name $Mailbox.alias
@@ -9386,7 +9427,7 @@ Param(
   [string]$Suffix
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 Requires ExchangeOnlineManagement
 
@@ -9448,7 +9489,7 @@ param(
   $AccessRights = "LimitedDetails"
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 Get-Mailbox -RecipientTypeDetails RoomMailbox | ForEach-Object {
   If ($PSCmdlet.ShouldProcess("$_", "Set-RoomCalendarPermissions")) {
@@ -9896,7 +9937,7 @@ param(
   $AllowedDevices = $DeviceList.$($ComputerInfo.Manufacturer).$($ComputerInfo.Model)
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 foreach ($Device in $AllowedDevices.GetEnumerator()) {
   New-ItemProperty -Path $Path -Name $Device.Name -Value $Device.Value -PropertyType "String" -Force -WhatIf
 }
@@ -9949,7 +9990,7 @@ param(
   [string]$ComputerName
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 while (!$ComputerName) { $ComputerName = Read-Host -Prompt "Enter the Computer Name." }
 
@@ -10012,7 +10053,7 @@ param(
   [string]$PublicDesktop = "$env:PUBLIC\Desktop"
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 if ($Path) {
   $Path | ForEach-Object { Copy-Item -Destination $PublicDesktop -Path $_ }
 }
@@ -10251,7 +10292,7 @@ param(
   [ValidateScript( { Test-Path $_ })][string]$Drive = $env:SystemDrive
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 If (!(Test-Path $Drive)) {
   Write-Error "$Drive is not valid. Please choose a valid path."
@@ -10719,7 +10760,7 @@ param(
   [int]$MaxLength = 15
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 if (!$MaxLength) { [int]$MaxLength = 15 }
 if (!$Serial) {
@@ -10881,7 +10922,7 @@ param(
   [switch]$After
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 Test-Admin -Message "You are not running this script with Administrator rights. Some events may be missing." | Out-Null
 
@@ -10945,7 +10986,7 @@ param(
   [string]$ReportFile
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 Function Get-SystemInfo($ComputerSystem) {
   If (-NOT (Test-Connection -ComputerName $ComputerSystem -Count 1 -ErrorAction SilentlyContinue)) {
@@ -11043,7 +11084,7 @@ param(
   [string]$ReportFile
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 Function Get-SystemInfo($ComputerSystem) {
   If (-NOT (Test-Connection -ComputerName $ComputerSystem -Count 1 -ErrorAction SilentlyContinue)) {
@@ -11206,7 +11247,7 @@ param(
   [string]$Domain = $Env:USERDOMAIN
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 Requires -Modules NTFSSecurity
 
@@ -11272,7 +11313,7 @@ param(
   $Destination = (Join-Path -Path $Path -ChildPath $env:COMPUTERNAME)
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 if (-not (Test-Path -Path $Destination)) {
   Write-Verbose "Creating a directory for $env:COMPUTERNAME"
@@ -11335,7 +11376,7 @@ param(
   [switch]$IgnoreHostname
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 if (-not $IgnoreHostname) {
   $NewPath = (Join-Path -Path $Path -ChildPath $Env:computername)
@@ -11408,7 +11449,7 @@ param(
   [string]$EmailAddress
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 Set-UnifiedGroup -Identity $GroupName -EmailAddresses: @{Remove = $EmailAddress }
 }
@@ -11813,7 +11854,7 @@ param(
   $NewName = (Get-NewComputerName -Prefix $Prefix)
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 $Arguments = @{}
 if ($NewName) { $Arguments.NewName = $NewName }
@@ -11949,7 +11990,7 @@ param(
   [ValidateRange(0, [Int32]::MaxValue)][Int32]$Sleep = 5
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 Test-Admin -Throw | Out-Null
 
@@ -12005,7 +12046,7 @@ param(
   [string]$ProductKey
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 Function ActivationStatus { return (Get-CimInstance SoftwareLicensingProduct -Filter "Name like 'Windows%'" |  Where-Object { $_.PartialProductKey })[0].LicenseStatus }
 function ActivateWindows {
@@ -12099,7 +12140,7 @@ param(
   $Path = "\\$Source\C$\NPSConfig-$Source.xml"
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 $ErrorActionPreference = [System.Management.Automation.ActionPreference]::Stop
 
@@ -12274,7 +12315,7 @@ param(
   $Parent = (Split-Path $Path -Parent)
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 If ($(Test-Path -Path $Parent) -eq $False) { New-Item $Parent }
 If ($(Test-Path -Path $Path) -eq $False) { New-Item $Path }
 function ParseInstanceId {
@@ -12363,7 +12404,7 @@ param(
   [switch]$IgnoreDeletes
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 $Operations = (Get-Item 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\').GetValue('PendingFileRenameOperations')
 if ($null -eq $Operations) {
   return $false
@@ -12497,7 +12538,7 @@ param(
   [parameter(Mandatory = $true)][ValidateNotNullOrEmpty()]$Value
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 try {
   Get-ItemProperty -Path $Path | Select-Object -ExpandProperty $Value -ErrorAction Stop | Out-Null
@@ -12628,7 +12669,7 @@ param(
   [switch]$Disconnect
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 While (-NOT $Tenant) { $Tenant = Read-Host -Prompt "Enter your Office 365 tenant. Do not include `".onmicrosoft.com`"" }
 While (-NOT $UPN) { $UPN = Read-Host -Prompt "Enter your User Principal Name (UPN)" }
@@ -12791,7 +12832,7 @@ param(
   $ApplyFix
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 $ErrorActionPreference = "Stop"
 
@@ -12891,7 +12932,7 @@ param(
   $Setup = ".\setup.exe"
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 $Path | ForEach-Object {
   If ($PSCmdlet.ShouldProcess("$($_.Name)", "Update-OfficeCache")) {
@@ -13049,7 +13090,7 @@ Get-NetboxResult -Endpoint $Endpoint
 function Sync-NBDNSwithWindowsDns {
 <#PSScriptInfo
 
-.VERSION 1.0.5
+.VERSION 1.0.9
 
 .GUID d0fb264e-9af1-41c0-a450-07209b948336
 
@@ -13103,7 +13144,7 @@ param (
 Write-Debug "Defining supported record types."
 [array]$SupportedRecordTypes = @("A", "AAAA", "CNAME", "PTR", "SRV")
 
-if (-not (Test-NBAPIConnected)) { throw "Please Connect-NBAPI" } 
+if (-not (Test-NBAPIConnected)) { throw "Please run Connect-NBAPI" } 
 
 if (-not ($NetboxRecords -and $SkipFetch)) { $NetboxRecords = Get-NBDNSRecords -View Internal -Fields id, type, name, fqdn, value, ttl, "absolute_value", zone }
 
@@ -13127,8 +13168,15 @@ foreach ($ZoneName in $NetboxZones ) {
   #region Zone Setup and Filtering
   Write-Verbose "[$ZoneName] Getting records from Windows DNS."
   $DnsServerResourceRecord.ZoneName = $ZoneName
-  [array]$AdRecords = Get-DnsServerResourceRecord @DnsServerResourceRecord -ErrorAction Stop
-  [array]$AdRecordsFiltered = $AdRecords.Clone()
+
+  try {
+    [array]$AdRecords = Get-DnsServerResourceRecord @DnsServerResourceRecord -ErrorAction Stop
+    [array]$AdRecordsFiltered = $AdRecords.Clone()
+  }
+  catch {
+    $_
+    continue
+  }
 
   if (-not $ManageDynamicRecords) { 
     Write-Verbose "[$ZoneName] Filtering dynamic records."
@@ -13204,6 +13252,8 @@ foreach ($ZoneName in $NetboxZones ) {
     
       Write-Debug "[$ZoneName] $($Record.name) Selecting matching AD records."
       $AdRecord = $AdRecordsFiltered | Where-Object HostName -eq $Record.name | Where-Object RecordType -eq $Record.type
+      $AdRecordSameHost = $AdRecordsFiltered | Where-Object HostName -eq $Record.name | Where-Object RecordType -in "A", "AAAA", "CNAME"
+      $AdRecordTypeChange = (-not $AdRecord -and $AdRecordSameHost)
 
       if (
         $Actions -contains "Update" -and 
@@ -13267,31 +13317,36 @@ foreach ($ZoneName in $NetboxZones ) {
           continue
         }
 
-        Write-Debug "[$ZoneName] $($Record.name) changing to $($Record.value)."
-        Set-DnsServerResourceRecord -NewInputObject $AdRecordNew -OldInputObject $AdRecord -ZoneName $ZoneName -ComputerName $ComputerName -PassThru
+        Write-Verbose "[$ZoneName] $($Record.name) changing to $($Record.value)."
+        Set-DnsServerResourceRecord -NewInputObject $AdRecordNew -OldInputObject $AdRecord -ZoneName $ZoneName -ComputerName $ComputerName -PassThru -WhatIf:$WhatIfPreference
        
       }
       elseif (
         $Actions -contains "Create" -and
         $AdRecord.count -eq 0
       ) {
-        Write-Debug "[$ZoneName] $($Record.name) does not exist in AD." 
+        if ($AdRecordTypeChange) {
+          Write-Verbose "[$ZoneName] $($Record.name) is changing from $($AdRecordSameHost.RecordType) to  $($Record.type)."
+          Write-Verbose "[$ZoneName] $($Record.name) deleting existing $($AdRecordSameHost.RecordType) record."
+          $AdRecordSameHost | Remove-DnsServerResourceRecord @DnsServerResourceRecord -WhatIf:$WhatIfPreference -Force
+        }
+        Write-Verbose "[$ZoneName] $($Record.name) does not exist in AD." 
         if ($Record.type -eq "A") {
-          Add-DnsServerResourceRecord -ComputerName $ComputerName -ZoneName $ZoneName -Name $Record.name -A -IPv4Address $Record.value
+          Add-DnsServerResourceRecord -ComputerName $ComputerName -WhatIf:$WhatIfPreference -ZoneName $ZoneName -Name $Record.name -A -IPv4Address $Record.value
         }
         elseif ($Record.type -eq "AAAA") {
-          Add-DnsServerResourceRecord -ComputerName $ComputerName -ZoneName $ZoneName -Name $Record.name -AAAA -IPv6Address $Record.value
+          Add-DnsServerResourceRecord -ComputerName $ComputerName -WhatIf:$WhatIfPreference -ZoneName $ZoneName -Name $Record.name -AAAA -IPv6Address $Record.value
         }
         elseif ($Record.type -eq "CNAME") {
-          Add-DnsServerResourceRecord -ComputerName $ComputerName -ZoneName $ZoneName -Name $Record.name -CName -HostNameAlias $Record.value
+          Add-DnsServerResourceRecord -ComputerName $ComputerName -WhatIf:$WhatIfPreference -ZoneName $ZoneName -Name $Record.name -CName -HostNameAlias $Record.value
         }
         elseif ($Record.type -eq "PTR") {
-          Add-DnsServerResourceRecord -ComputerName $ComputerName -ZoneName $ZoneName -Name $Record.name -Ptr -PtrDomainName $Record.value
+          Add-DnsServerResourceRecord -ComputerName $ComputerName -WhatIf:$WhatIfPreference -ZoneName $ZoneName -Name $Record.name -Ptr -PtrDomainName $Record.value
         } 
         elseif ($Record.type -eq "SRV") {
           $SRV = ConvertFrom-DnsSrvRecord $Record.value
           if ( $SRV ) {
-            Add-DnsServerResourceRecord -ComputerName $ComputerName -ZoneName $ZoneName -Name $Record.name -Srv  -DomainName $SRV.Target -Port $SRV.Port -Priority $SRV.Priority -Weight $SRV.Weight
+            Add-DnsServerResourceRecord -ComputerName $ComputerName -WhatIf:$WhatIfPreference -ZoneName $ZoneName -Name $Record.name -Srv  -DomainName $SRV.Target -Port $SRV.Port -Priority $SRV.Priority -Weight $SRV.Weight
           }
           else { continue }
         }
@@ -13321,9 +13376,9 @@ foreach ($ZoneName in $NetboxZones ) {
             continue
           }
           else {
-            Write-Debug "[$ZoneName] $($DuplicateAdRecord.HostName) with value of $DuplicateRecordValue does not match a Netbox record. Deleting."
+            Write-Verbose "[$ZoneName] $($DuplicateAdRecord.HostName) with value of $DuplicateRecordValue does not match a Netbox record. Deleting."
             if ($Actions -contains "Delete") {
-              $DuplicateAdRecord | Remove-DnsServerResourceRecord @DnsServerResourceRecord
+              $DuplicateAdRecord | Remove-DnsServerResourceRecord @DnsServerResourceRecord -WhatIf:$WhatIfPreference -Force
             }
           }
         }
@@ -13345,7 +13400,7 @@ foreach ($ZoneName in $NetboxZones ) {
           continue
         }
         Write-Debug "[$ZoneName] $($Record.HostName) will be deleted because it does not exist in Netbox." 
-        $Record | Remove-DnsServerResourceRecord @DnsServerResourceRecord
+        $Record | Remove-DnsServerResourceRecord @DnsServerResourceRecord -WhatIf:$WhatIfPreference -Force
       }
     }
     else { Write-Verbose "[$ZoneName] No extra records to delete." }
@@ -13552,7 +13607,7 @@ return $Results
 function ConvertTo-PsCredential {
 <#PSScriptInfo
 
-.VERSION 1.0.8
+.VERSION 1.0.9
 
 .GUID 7e5f0eae-b0a0-4a32-b318-fe51695f9de3
 
@@ -13597,6 +13652,12 @@ The key that contains the password value.
 #>
 [Diagnostics.CodeAnalysis.SuppressMessageAttribute('PSAvoidUsingPlainTextForPassword', '', Justification = 'The PasswordKey variable is used to store the password key, not the password itself.')]
 param (
+  [Parameter(Mandatory, ParameterSetName = 'CliXml')]
+  [string]$CliXml,
+
+  [Parameter(Mandatory, ParameterSetName = 'CliXmlSecureString')]
+  [securestring]$CliXmlSecureString,
+  
   [Parameter(Mandatory, ParameterSetName = 'Json', Position = 0)]
   [ValidateScript(
     { Test-Json -Json $_ },
@@ -13608,6 +13669,7 @@ param (
   [securestring]$JsonSecureString,
 
   [string]$UsernameKey = "Username",
+
   [string]$PasswordKey = "Password"
 )
 
@@ -13615,6 +13677,11 @@ if ($JsonSecureString) {
   Write-Debug "Converting JsonSecureString to Json"
   [string]$Json = ConvertFrom-SecureString -AsPlainText $JsonSecureString 
 }
+elseif ($CliXmlSecureString) {
+  Write-Debug "Converting CliXmlSecureString to CliXml"
+  [string]$CliXml = ConvertFrom-SecureString -AsPlainText $CliXmlSecureString 
+}
+
 if ($Json) {
   Write-Debug "Converting JsonSecureString to Json"
   [hashtable]$Data = $Json | ConvertFrom-Json -AsHashtable
@@ -13624,13 +13691,21 @@ if ($Json) {
   
   Write-Debug "Getting password"
   [securestring]$Password = $Data.$PasswordKey | ConvertTo-SecureString -AsPlainText
+}
+elseif ($CliXml) {
+  $Data = ConvertFrom-CliXml $CliXml
+  Write-Debug "Getting username"
+  [string]$Username = $Data.$UsernameKey
   
-  Write-Debug "Returning credential"
-  return [pscredential]::new($Username, $Password)
+  Write-Debug "Getting password"
+  [securestring]$Password = $Data.$PasswordKey | ConvertTo-SecureString -AsPlainText
 }
 else {
   throw "Invalid input data"
 }
+
+Write-Debug "Returning credential"
+return [pscredential]::new($Username, $Password)
 }
 function Invoke-CommandSimple {
 <#PSScriptInfo
@@ -13727,7 +13802,7 @@ param(
 
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 1..$Times | ForEach-Object {
   Write-Progress -Id 1 -Activity $Name -PercentComplete $_
@@ -13935,7 +14010,7 @@ param(
   [array]$Modules = (Get-InstalledModule)
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 Requires -Version 2.0 -Modules PowerShellGet
 
 foreach ($Module in $Modules) {
@@ -14003,7 +14078,7 @@ param(
   [PSCredential]$credential = (Get-Credential)
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 $Credential.Password | ConvertFrom-SecureString | Set-Content $Path
 }
@@ -14058,7 +14133,7 @@ param(
   $Key
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 $Response = Read-Host "Press $Key to abort, any other key to continue."
 If ($Response -eq $Key) { Break }
 }
@@ -14121,7 +14196,7 @@ param(
   [switch]$Throw
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 If (([Security.Principal.WindowsPrincipal] [Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole] "Administrator")) { return $true }
 else {
@@ -14223,7 +14298,7 @@ Param(
   [string]$baz = "bazziest"
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 $MyInvocation
 
 Write-Output "params"
@@ -14356,7 +14431,7 @@ param(
   [string]$Message = "Press $Key to continue, any other key to abort."
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 $Response = Read-Host $Message
 If ($Response -ne $Key) { Break }
@@ -14506,12 +14581,68 @@ param(
   $Headers = $global:Vantagepoint.Headers
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 if (-not $EmployeeKey -and $Employee -and $Company) { $EmployeeKey = $Employee + "|" + $Company }
 elseif (-not $EmployeeKey -and $Employee) { $EmployeeKey = $Employee }
 
 Write-Verbose "$BaseUri/employee/$EmployeeKey"
 return Invoke-RestMethod "$BaseUri/employee/$EmployeeKey" -Method GET -Headers $Headers
+}
+function Get-VantagepointEmployeeIdInActiveDirectory {
+<#PSScriptInfo
+
+.VERSION 1.0.1
+
+.GUID 3e2ed133-be0e-44d8-907a-c0550f1d0226
+
+.AUTHOR Jason Cook
+
+.COMPANYNAME Tectic
+
+.COPYRIGHT Copyright (c) Tectic 2026
+
+.TAGS 
+
+.LICENSEURI 
+
+.PROJECTURI 
+
+.ICONURI 
+
+.EXTERNALMODULEDEPENDENCIES 
+
+.REQUIREDSCRIPTS 
+
+.EXTERNALSCRIPTDEPENDENCIES 
+
+.RELEASENOTES
+
+.PRIVATEDATA
+
+#>
+<#
+
+.DESCRIPTION
+Get AD users with an employeeid set in the format required by Vantagepoint
+
+#>
+
+param (
+  [string]$SearchBase,
+  [string]$Filter = "*"
+)
+$GetAdUser = @{
+  Properties = "employeeid"
+  Filter     = $Filter
+}
+if ($SearchBase) { $GetAdUser.SearchBase = $SearchBase }
+$UsersTotal = Get-ADUser @GetAdUser
+$UsersWithId = $UsersTotal | Where-Object employeeId -like "*|*"
+return @{
+  Completed  = $UsersWithId.Count
+  Total      = $UsersTotal.Count
+  Percentage = $UsersWithId.Count / $UsersTotal.Count * 100
+}
 }
 function Get-VantagepointEmployeeImage {
 <#PSScriptInfo
@@ -14557,7 +14688,7 @@ param(
   $Headers = $global:Vantagepoint.Headers
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 return Invoke-RestMethod "$BaseUri/employee/$Employee" -Method "GET" -Headers $Headers
 }
 function Get-VantagepointInactiveEmployeeUsers {
@@ -14716,7 +14847,7 @@ param(
   $Headers = $global:Vantagepoint.Headers
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 return Invoke-RestMethod "$BaseUri/user" -Method GET -Headers $Headers
 }
 function Set-VantagepointEmployee {
@@ -14767,7 +14898,7 @@ param(
   $Headers = $global:Vantagepoint.Headers
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 if (-not $EmployeeKey -and $Employee -and $Company) { $EmployeeKey = $Employee + "|" + $Company }
 elseif (-not $EmployeeKey -and $Employee) { $EmployeeKey = $Employee }
 
@@ -15390,7 +15521,7 @@ param(
   [string]$RateCentreKey = "Description"
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 [array]$YeastarDIDs = Get-YSDid
   
@@ -15568,7 +15699,7 @@ param(
   [ValidateRange(1, [int]::MaxValue)][int]$MaxLength = 1024
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 if ($Machine) {
   Write-Verbose "Adding `"$Path`" to system PATH"
@@ -15663,7 +15794,7 @@ param(
   [ValidateRange(1, [int]::MaxValue)][int]$Copies = 10 #Number of copies to keep
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 Write-Verbose "Get only names of the databases folders"
 $sqlDbDirList = Get-ChildItem -path $mySqlData | Where-Object { $_.PSIsContainer } | Select-Object Name
@@ -15737,7 +15868,7 @@ param(
   [array]$Rates = (Import-Csv $RatePath)
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 Write-Verbose "Generating file header"
 $Output = '<?xml version="1.0" encoding="utf-8"?>
@@ -15887,7 +16018,7 @@ param(
   [string]$DriveToLabel = ($env:SystemDrive.Substring(0, 1))
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 Test-Admin -Throw | Out-Null
 Requires TecticPS
@@ -16162,7 +16293,7 @@ param(
 
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 If ($PSCmdlet.ShouldProcess("$Path", "Starting kiosk app.")) {
   while ($true) {
@@ -16224,7 +16355,7 @@ param(
   [string[]]$SearchLocations = @("\\print\PCClient\win", "C:\Cache")
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 $SearchLocations | ForEach-Object {
   Write-Verbose "Searching in $_"
@@ -16400,7 +16531,7 @@ param(
   [array]$ServerList = @("amsterdam.voip.ms", "atlanta.voip.ms", "atlanta2.voip.ms", "chicago.voip.ms", "chicago2.voip.ms", "chicago3.voip.ms", "chicago4.voip.ms", "dallas.voip.ms", "dallas2.voip.ms", "denver.voip.ms", "denver2.voip.ms", "houston.voip.ms", "houston2.voip.ms", "london.voip.ms", "losangeles.voip.ms", "losangeles2.voip.ms", "melbourne.voip.ms", "montreal.voip.ms", "montreal2.voip.ms", "montreal3.voip.ms", "montreal4.voip.ms", "montreal5.voip.ms", "montreal6.voip.ms", "montreal7.voip.ms", "montreal8.voip.ms", "newyork.voip.ms", "newyork2.voip.ms", "newyork3.voip.ms", "newyork4.voip.ms", "newyork5.voip.ms", "newyork6.voip.ms", "newyork7.voip.ms", "newyork8.voip.ms", "paris.voip.ms", "sanjose.voip.ms", "sanjose2.voip.ms", "seattle.voip.ms", "seattle2.voip.ms", "seattle3.voip.ms", "tampa.voip.ms", "tampa2.voip.ms", "toronto.voip.ms", "toronto2.voip.ms", "toronto3.voip.ms", "toronto4.voip.ms", "toronto5.voip.ms", "toronto6.voip.ms", "toronto7.voip.ms", "toronto8.voip.ms", "vancouver.voip.ms", "vancouver2.voip.ms", "washington.voip.ms", "washington2.voip.ms") #Get the list of servers into an array
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 function Progress {
   param(
@@ -16522,7 +16653,7 @@ param(
   }
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 Write-Verbose "Getting devices for $networkid"
 $Switches = Invoke-RestMethod -Method Get -Uri "https://api.meraki.com/api/v1/networks/$($networkid)/devices" -Headers $headers
@@ -16601,7 +16732,7 @@ param(
   [switch]$Force
 )
 
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Warning "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 Get-ChildItem -Path $Path -Exclude *.sha256 | ForEach-Object {
   If ($PSCmdlet.ShouldProcess($_.Name, "Update-PKI")) {
