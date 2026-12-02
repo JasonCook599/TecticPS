@@ -1,6 +1,6 @@
 <#PSScriptInfo
 
-.VERSION 1.0.8
+.VERSION 1.0.9
 
 .GUID d0fb264e-9af1-41c0-a450-07209b948336
 
@@ -232,7 +232,7 @@ foreach ($ZoneName in $NetboxZones ) {
           continue
         }
 
-        Write-Debug "[$ZoneName] $($Record.name) changing to $($Record.value)."
+        Write-Verbose "[$ZoneName] $($Record.name) changing to $($Record.value)."
         Set-DnsServerResourceRecord -NewInputObject $AdRecordNew -OldInputObject $AdRecord -ZoneName $ZoneName -ComputerName $ComputerName -PassThru -WhatIf:$WhatIfPreference
        
       }
@@ -241,9 +241,11 @@ foreach ($ZoneName in $NetboxZones ) {
         $AdRecord.count -eq 0
       ) {
         if ($AdRecordTypeChange) {
+          Write-Verbose "[$ZoneName] $($Record.name) is changing from $($AdRecordSameHost.RecordType) to  $($Record.type)."
+          Write-Verbose "[$ZoneName] $($Record.name) deleting existing $($AdRecordSameHost.RecordType) record."
           $AdRecordSameHost | Remove-DnsServerResourceRecord @DnsServerResourceRecord -WhatIf:$WhatIfPreference -Force
         }
-        Write-Debug "[$ZoneName] $($Record.name) does not exist in AD." 
+        Write-Verbose "[$ZoneName] $($Record.name) does not exist in AD." 
         if ($Record.type -eq "A") {
           Add-DnsServerResourceRecord -ComputerName $ComputerName -WhatIf:$WhatIfPreference -ZoneName $ZoneName -Name $Record.name -A -IPv4Address $Record.value
         }
@@ -289,7 +291,7 @@ foreach ($ZoneName in $NetboxZones ) {
             continue
           }
           else {
-            Write-Debug "[$ZoneName] $($DuplicateAdRecord.HostName) with value of $DuplicateRecordValue does not match a Netbox record. Deleting."
+            Write-Verbose "[$ZoneName] $($DuplicateAdRecord.HostName) with value of $DuplicateRecordValue does not match a Netbox record. Deleting."
             if ($Actions -contains "Delete") {
               $DuplicateAdRecord | Remove-DnsServerResourceRecord @DnsServerResourceRecord -WhatIf:$WhatIfPreference -Force
             }
@@ -321,6 +323,7 @@ foreach ($ZoneName in $NetboxZones ) {
 
   #endregion 
 }
+
 
 
 
