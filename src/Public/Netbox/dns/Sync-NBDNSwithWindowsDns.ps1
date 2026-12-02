@@ -167,6 +167,8 @@ foreach ($ZoneName in $NetboxZones ) {
     
       Write-Debug "[$ZoneName] $($Record.name) Selecting matching AD records."
       $AdRecord = $AdRecordsFiltered | Where-Object HostName -eq $Record.name | Where-Object RecordType -eq $Record.type
+      $AdRecordSameHost = $AdRecordsFiltered | Where-Object HostName -eq $Record.name | Where-Object RecordType -in "A", "AAAA", "CNAME"
+      $AdRecordTypeChange = (-not $AdRecord -and $AdRecordSameHost)
 
       if (
         $Actions -contains "Update" -and 
@@ -238,6 +240,9 @@ foreach ($ZoneName in $NetboxZones ) {
         $Actions -contains "Create" -and
         $AdRecord.count -eq 0
       ) {
+        if ($AdRecordTypeChange) {
+          $AdRecordSameHost | Remove-DnsServerResourceRecord @DnsServerResourceRecord -WhatIf:$WhatIfPreference -Force
+        }
         Write-Debug "[$ZoneName] $($Record.name) does not exist in AD." 
         if ($Record.type -eq "A") {
           Add-DnsServerResourceRecord -ComputerName $ComputerName -WhatIf:$WhatIfPreference -ZoneName $ZoneName -Name $Record.name -A -IPv4Address $Record.value
@@ -286,7 +291,7 @@ foreach ($ZoneName in $NetboxZones ) {
           else {
             Write-Debug "[$ZoneName] $($DuplicateAdRecord.HostName) with value of $DuplicateRecordValue does not match a Netbox record. Deleting."
             if ($Actions -contains "Delete") {
-              $DuplicateAdRecord | Remove-DnsServerResourceRecord @DnsServerResourceRecord -WhatIf:$WhatIfPreference 
+              $DuplicateAdRecord | Remove-DnsServerResourceRecord @DnsServerResourceRecord -WhatIf:$WhatIfPreference -Force
             }
           }
         }
@@ -308,7 +313,7 @@ foreach ($ZoneName in $NetboxZones ) {
           continue
         }
         Write-Debug "[$ZoneName] $($Record.HostName) will be deleted because it does not exist in Netbox." 
-        $Record | Remove-DnsServerResourceRecord @DnsServerResourceRecord -WhatIf:$WhatIfPreference 
+        $Record | Remove-DnsServerResourceRecord @DnsServerResourceRecord -WhatIf:$WhatIfPreference -Force
       }
     }
     else { Write-Verbose "[$ZoneName] No extra records to delete." }
