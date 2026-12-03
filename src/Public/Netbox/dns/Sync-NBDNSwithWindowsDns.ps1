@@ -123,13 +123,11 @@ if ($ComputerName) {
   $DnsServerResourceRecord.ComputerName = $ComputerName 
 }
 
-
+# Create arrays for results. CreateUpdate gets the Netbox record added. Delete gets the Windows DNS record added.
+[array]$ResultsCreateUpdate = @()
+[array]$ResultsDelete = @()
 
 foreach ($ZoneName in $NetboxZones ) {
-  # Create arrays for results. CreateUpdate gets the Netbox record added. Delete gets the Windows DNS record added.
-  [array]$ResultsCreateUpdate = @()
-  [array]$ResultsDelete = @()
-
   #region Zone Setup and Filtering
   try {
     Write-Verbose "[$ZoneName] Getting records from Windows DNS."
