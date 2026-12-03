@@ -175,7 +175,7 @@ $NetboxZones | ForEach-Object {
     Where-Object HostName -NotLike "*DomainDnsZones*" |
     Sort-Object RecordType, HostName
   }
-  Write-Verbose "[$ZoneName] Managing $($AdRecordsFiltered.count) of $($AdRecords.Count) records."
+  Write-Verbose "[$ZoneName] Filtered to $($AdRecordsFiltered.count) of $($AdRecords.Count) records."
   #endregion
 
   #region Create and Update
@@ -371,8 +371,7 @@ $NetboxZones | ForEach-Object {
         return Format-DnsRecord -Record $Record -Windows -Note Delete -ZoneName $ZoneName
       }
     }
-    else { Write-Verbose "[$ZoneName] No extra records to delete." }
+    else { Write-Debug "[$ZoneName] No extra records to delete." }
   }
   #endregion 
 }
-
