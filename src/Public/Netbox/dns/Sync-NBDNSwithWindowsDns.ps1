@@ -172,13 +172,16 @@ foreach ($ZoneName in $NetboxZones ) {
 
       if (
         $Actions -contains "Update" -and 
-        $null -eq $ADRecord.count -and # No count because it is a single object not array.
+        (
+          $null -eq $ADRecord.count -or # No count because it is a single object not array.
+          1 -eq $ADRecord.count
+        ) -and 
         $null -ne $ADRecord # Not null, because one object exists.
       ) {
         Write-Debug "[$ZoneName] $($Record.name) exists in AD once. Easy."
 
         Write-Debug "[$ZoneName] $($Record.name) Cloning AD record."
-        $AdRecordNew = $AdRecord.Clone()
+        $AdRecordNew = [ciminstance]::new($AdRecord)
 
         Write-Debug "[$ZoneName] $($Record.name) Updating new AD record."
         if ($Record.type -eq "A") {
@@ -297,8 +300,6 @@ foreach ($ZoneName in $NetboxZones ) {
             }
           }
         }
- 
-
       }
     }  
   }
