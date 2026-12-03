@@ -1,6 +1,6 @@
 <#PSScriptInfo
 
-.VERSION 1.0.9
+.VERSION 1.0.10
 
 .GUID d0fb264e-9af1-41c0-a450-07209b948336
 
@@ -32,7 +32,8 @@
 
 #>
 
-#Requires -Module PowerNetbox,DnsServer
+#Requires -Module PowerNetbox
+#Requires -Module DnsServer
 
 <#
 
@@ -41,38 +42,26 @@ Sync Netbox DNS with Windows DNS.
 
 .PARAMETER Actions
 A list of actions to perform.
-
 .PARAMETER ComputerName
 The name of the Windows DNS server to use.
-
 .PARAMETER AdDomains
 A list of Active Directory domains to avoid updating common records. Used in conjunction with the SkipAdRecords switch.
-
 .PARAMETER SkipAdRecords
 Skip records commonly managed by Active Directory.
-
 .PARAMETER IncludedZones
 A list of zones to include in the updates.
-
 .PARAMETER ExcludedZones
 A list of zones to exclude from the update.
-
 .PARAMETER ExcludedHostNameRegex
 A regex of host names to exclude from updating. Can be used to avoid updating records for Active Directory Domain Controllers.
-
 .PARAMETER ManageDynamicRecords
 Manage records set dynamically by host devices. By default, records with a timestamp value will be skipped.
-
 .PARAMETER ManageApexNsSoa
 Manage the NS and SOA records at the apex of the domains. These are typically handled automatically by the DNS server itself.
-
 .PARAMETER DeduplicateAdRecords
 Deduplicate records fetched from Windows DNS. Commonly a problem when fetching over a CIM instance.
-
-
 .PARAMETER NetboxRecords
 The DNS records from Netbox.
-
 #>
 [CmdletBinding(SupportsShouldProcess = $true)]
 param (
@@ -121,53 +110,6 @@ $DnsServerResourceRecord = @{}
 if ($ComputerName) { 
   Write-Debug "[$ZoneName] Using $ComputerName as the Windows DNS server."
   $DnsServerResourceRecord.ComputerName = $ComputerName 
-}
-
-function NormalizeRecord {
-  param(
-    [Parameter(Mandatory = $true)]
-    [array]$Record,
-    
-    [Parameter(Mandatory = $true)]
-    [ValidateSet('Create', 'Update', 'Delete')]
-    [string]$Action,
-
-    [Parameter(Mandatory = $true, ParameterSetName = 'Netbox')]
-    [switch]$Netbox,
-
-    [Parameter(Mandatory = $true, ParameterSetName = 'Windows')]
-    [switch]$Windows,
-
-    [Parameter(Mandatory = $true, ParameterSetName = 'Windows')]
-    [string]$ZoneName
-  )
-  if ($Source -eq "Netbox") {
-    return [PSCustomObject]@{
-      Zone   = $Record.zone.name
-      Name   = $Record.name
-      Type   = $Record.type
-      Value  = $Record.value
-      Action = $Action
-    }
-  }
-  elseif ($Source -eq "Windows") {
-    $Value = switch ($Record.RecordType) {
-      A { $Record.RecordData.IPv4Address }
-      AAAA { $Record.RecordData.IPv6Address }
-      CNAME { $Record.RecordData.HostNameAlias }
-      PTR { $Record.RecordData.PtrDomainName }
-      SRV { "$($Record.RecordData.Priority) $($_.RecordData.Weight) $($_.RecordData.Port) $($DuplicateAdRecord.RecordData.DomainName)" }
-      Default {}
-    }
-    return [PSCustomObject]@{
-      Zone   = $ZoneName
-      Name   = $Record.HostName
-      Type   = $Record.RecordType
-      Value  = $Value
-      Action = "Delete"
-    }
-  }
-  else { throw "$Source is not a valid source." }
 }
 
 $NetboxZones | ForEach-Object {
@@ -329,7 +271,7 @@ $NetboxZones | ForEach-Object {
 
         Write-Verbose "[$ZoneName] $($Record.name) changing to $($Record.value)."
         Set-DnsServerResourceRecord -NewInputObject $AdRecordNew -OldInputObject $AdRecord -ZoneName $ZoneName -ComputerName $ComputerName -PassThru -WhatIf:$WhatIfPreference
-        return NormalizeRecord -Record $Record -Netbox -Action Update
+        return Format-DnsRecord -Record $Record -Netbox -Note Update
       }
       elseif (
         $Actions -contains "Create" -and
@@ -340,7 +282,7 @@ $NetboxZones | ForEach-Object {
           Write-Verbose "[$ZoneName] $($Record.name) is changing from $($AdRecordSameHost.RecordType) to $($Record.type). Deleting existing $($AdRecordSameHost.RecordType) record."
           $AdRecordSameHost | Remove-DnsServerResourceRecord @DnsServerResourceRecord -WhatIf:$WhatIfPreference -Force
           $AdRecordSameHost | Add-Member -MemberType NoteProperty -Name ZoneName -Value $ZoneName
-          return NormalizeRecord -Record $AdRecordSameHost -Windows -Action Delete -ZoneName $ZoneName
+          return Format-DnsRecord -Record $AdRecordSameHost -Windows -Note Delete -ZoneName $ZoneName
         }
         else {
           Write-Verbose "[$ZoneName] $($Record.name) does not exist in AD. Creating." 
@@ -348,25 +290,25 @@ $NetboxZones | ForEach-Object {
         
         if ($Record.type -eq "A") {
           Add-DnsServerResourceRecord -ComputerName $ComputerName -WhatIf:$WhatIfPreference -ZoneName $ZoneName -Name $Record.name -A -IPv4Address $Record.value
-          return NormalizeRecord -Record $Record -Netbox -Action Create
+          return Format-DnsRecord -Record $Record -Netbox -Note Create
         }
         elseif ($Record.type -eq "AAAA") {
           Add-DnsServerResourceRecord -ComputerName $ComputerName -WhatIf:$WhatIfPreference -ZoneName $ZoneName -Name $Record.name -AAAA -IPv6Address $Record.value
-          return NormalizeRecord -Record $Record -Netbox -Action Create
+          return Format-DnsRecord -Record $Record -Netbox -Note Create
         }
         elseif ($Record.type -eq "CNAME") {
           Add-DnsServerResourceRecord -ComputerName $ComputerName -WhatIf:$WhatIfPreference -ZoneName $ZoneName -Name $Record.name -CName -HostNameAlias $Record.value
-          return NormalizeRecord -Record $Record -Netbox -Action Create
+          return Format-DnsRecord -Record $Record -Netbox -Note Create
         }
         elseif ($Record.type -eq "PTR") {
           Add-DnsServerResourceRecord -ComputerName $ComputerName -WhatIf:$WhatIfPreference -ZoneName $ZoneName -Name $Record.name -Ptr -PtrDomainName $Record.value
-          return NormalizeRecord -Record $Record -Netbox -Action Create
+          return Format-DnsRecord -Record $Record -Netbox -Note Create
         } 
         elseif ($Record.type -eq "SRV") {
           $SRV = ConvertFrom-DnsSrvRecord $Record.value
           if ( $SRV ) {
             Add-DnsServerResourceRecord -ComputerName $ComputerName -WhatIf:$WhatIfPreference -ZoneName $ZoneName -Name $Record.name -Srv  -DomainName $SRV.Target -Port $SRV.Port -Priority $SRV.Priority -Weight $SRV.Weight
-            return NormalizeRecord -Record $Record -Netbox -Action Create
+            return Format-DnsRecord -Record $Record -Netbox -Note Create
           }
           else { return }
         }
@@ -400,7 +342,7 @@ $NetboxZones | ForEach-Object {
             Write-Verbose "[$ZoneName] $($DuplicateAdRecord.HostName) with value of $DuplicateRecordValue does not match a Netbox record. Deleting."
             if ($Actions -contains "Delete") {
               $DuplicateAdRecord | Remove-DnsServerResourceRecord @DnsServerResourceRecord -WhatIf:$WhatIfPreference -Force
-              return NormalizeRecord -Record $DuplicateAdRecord -Windows -Action Delete -ZoneName $ZoneName
+              return Format-DnsRecord -Record $DuplicateAdRecord -Windows -Note Delete -ZoneName $ZoneName
             }
           }
         }
@@ -426,10 +368,11 @@ $NetboxZones | ForEach-Object {
         }
         Write-Debug "[$ZoneName] $($Record.HostName) will be deleted because it does not exist in Netbox." 
         $Record | Remove-DnsServerResourceRecord @DnsServerResourceRecord -WhatIf:$WhatIfPreference -Force
-        return NormalizeRecord -Record $Record -Windows -Action Delete -ZoneName $ZoneName
+        return Format-DnsRecord -Record $Record -Windows -Note Delete -ZoneName $ZoneName
       }
     }
     else { Write-Verbose "[$ZoneName] No extra records to delete." }
   }
   #endregion 
 }
+
