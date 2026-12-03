@@ -336,7 +336,7 @@ foreach ($ZoneName in $NetboxZones ) {
         }
       }
       elseif ($AdRecord.count -gt 1) {
-        Write-Verbose "[$ZoneName] $($Record.name) multiple records exist in AD."
+        Write-Debug "[$ZoneName] $($Record.name) multiple records exist in AD."
         foreach ($DuplicateAdRecord in $AdRecord) {
           $DuplicateRecordValue = switch ($Record.type) {
             A { $DuplicateAdRecord.RecordData.IPv4Address }
@@ -348,11 +348,11 @@ foreach ($ZoneName in $NetboxZones ) {
           }
 
           if ($Record.value -eq $DuplicateRecordValue) {
-            Write-Verbose "[$ZoneName] $($DuplicateAdRecord.HostName) with value of $DuplicateRecordValue matches this Netbox record. Skipping."
+            Write-Debug "[$ZoneName] $($DuplicateAdRecord.HostName) with value of $DuplicateRecordValue matches this Netbox record. Skipping."
             continue
           }
           elseif ($DuplicateRecordValue -in ($NetboxRecords | Where-Object name -eq $DuplicateAdRecord.HostName | Where-Object value -eq $DuplicateRecordValue).value) {
-            Write-Verbose "[$ZoneName] $($DuplicateAdRecord.HostName) with value of $DuplicateRecordValue matches another Netbox record. Skipping."
+            Write-Debug "[$ZoneName] $($DuplicateAdRecord.HostName) with value of $DuplicateRecordValue matches another Netbox record. Skipping."
             continue
           }
           else {
