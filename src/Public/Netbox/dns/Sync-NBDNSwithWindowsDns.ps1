@@ -392,35 +392,34 @@ foreach ($ZoneName in $NetboxZones ) {
     else { Write-Verbose "[$ZoneName] No extra records to delete." }
   }
   #endregion 
-
-  #region Return zone results
-  [array]$Results = @()
-  $ResultsCreateUpdate | ForEach-Object {
-    $Results += [PSCustomObject]@{
-      Zone   = $_.zone.name
-      Name   = $_.name
-      Type   = $_.type
-      Value  = $_.value
-      Action = "CreateUpdate"
-    }
-  }
-  $ResultsDelete | ForEach-Object {
-    $Value = switch ($_.RecordType) {
-      A { $_.RecordData.IPv4Address }
-      AAAA { $_.RecordData.IPv6Address }
-      CNAME { $_.RecordData.HostNameAlias }
-      PTR { $_.RecordData.PtrDomainName }
-      SRV { "$($_.RecordData.Priority) $($_.RecordData.Weight) $($_.RecordData.Port) $($DuplicateAdRecord.RecordData.DomainName)" }
-      Default {}
-    }
-    $Results += [PSCustomObject]@{
-      Zone   = $_.zone.name
-      Name   = $_.HostName
-      Type   = $_.RecordType
-      Value  = $Value
-      Action = "CreateUpdate"
-    }
-  }
-  return $Results
-  #endregion 
 }
+
+
+[array]$Results = @()
+$ResultsCreateUpdate | ForEach-Object {
+  $Results += [PSCustomObject]@{
+    Zone   = $_.zone.name
+    Name   = $_.name
+    Type   = $_.type
+    Value  = $_.value
+    Action = "CreateUpdate"
+  }
+}
+$ResultsDelete | ForEach-Object {
+  $Value = switch ($_.RecordType) {
+    A { $_.RecordData.IPv4Address }
+    AAAA { $_.RecordData.IPv6Address }
+    CNAME { $_.RecordData.HostNameAlias }
+    PTR { $_.RecordData.PtrDomainName }
+    SRV { "$($_.RecordData.Priority) $($_.RecordData.Weight) $($_.RecordData.Port) $($DuplicateAdRecord.RecordData.DomainName)" }
+    Default {}
+  }
+  $Results += [PSCustomObject]@{
+    Zone   = $_.zone.name
+    Name   = $_.HostName
+    Type   = $_.RecordType
+    Value  = $Value
+    Action = "CreateUpdate"
+  }
+}
+return $Results | Sort-Object Zone, Name, Type, Value
