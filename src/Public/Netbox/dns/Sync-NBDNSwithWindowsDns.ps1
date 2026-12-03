@@ -371,7 +371,7 @@ foreach ($ZoneName in $NetboxZones ) {
 
   #region Delete
   if ($Actions -contains "Delete") {
-    Write-Verbose "[$ZoneName] Deleting records." 
+    Write-Debug "[$ZoneName] Deleting records." 
     
     #Filter to records not in Netbox.
     $ExtraRecords = $AdRecordsFiltered | Where-object { $_.HostName -notin $NetboxRecords.name }
