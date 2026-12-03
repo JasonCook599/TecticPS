@@ -13188,7 +13188,7 @@ Get-NetboxResult -Endpoint $Endpoint
 function Sync-NBDNSwithWindowsDns {
 <#PSScriptInfo
 
-.VERSION 1.0.11
+.VERSION 1.0.12
 
 .GUID d0fb264e-9af1-41c0-a450-07209b948336
 
@@ -13283,8 +13283,14 @@ if (-not $ManageApexNsSoa) {
 }
 
 $NetboxZones = $NetboxRecords.zone.name | Select-Object -Unique
-if ($IncludedZones) { $NetboxZones = $NetboxZones | Where-Object { $_ -in $IncludedZones } }
-if ($ExcludedZones) { $NetboxZones = $NetboxZones | Where-Object { $_ -notin $ExcludedZones } }
+if ($IncludedZones) { 
+  Write-Verbose "Filtering zones to include $($IncludedZones -join ",")"
+  $NetboxZones = $NetboxZones | Where-Object { $_ -in $IncludedZones } 
+}
+if ($ExcludedZones) { 
+  Write-Verbose "Filtering zones to exclude $($IncludedZones -join ",")"
+  $NetboxZones = $NetboxZones | Where-Object { $_ -notin $ExcludedZones } 
+}
 
 $DnsServerResourceRecord = @{}
 if ($ComputerName) { 
