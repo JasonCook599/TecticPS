@@ -12,7 +12,7 @@
 RootModule = 'TecticPS.psm1'
 
 # Version number of this module.
-ModuleVersion = '2.0.34'
+ModuleVersion = '2.0.35'
 
 # Supported PSEditions
 # CompatiblePSEditions = @()

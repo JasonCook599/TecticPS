@@ -13188,7 +13188,7 @@ Get-NetboxResult -Endpoint $Endpoint
 function Sync-NBDNSwithWindowsDns {
 <#PSScriptInfo
 
-.VERSION 1.0.10
+.VERSION 1.0.11
 
 .GUID d0fb264e-9af1-41c0-a450-07209b948336
 
@@ -13461,7 +13461,6 @@ $NetboxZones | ForEach-Object {
         if ($AdRecordTypeChange) {
           Write-Verbose "[$ZoneName] $($Record.name) is changing from $($AdRecordSameHost.RecordType) to $($Record.type). Deleting existing $($AdRecordSameHost.RecordType) record."
           $AdRecordSameHost | Remove-DnsServerResourceRecord @DnsServerResourceRecord -WhatIf:$WhatIfPreference -Force
-          $AdRecordSameHost | Add-Member -MemberType NoteProperty -Name ZoneName -Value $ZoneName
           return Format-DnsRecord -Record $AdRecordSameHost -Windows -Note Delete -ZoneName $ZoneName
         }
         else {
