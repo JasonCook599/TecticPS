@@ -413,11 +413,11 @@ $ResultsDelete | ForEach-Object {
     Default {}
   }
   $Results += [PSCustomObject]@{
-    Zone   = $_.zone.name
+    Zone   = $_.ZoneName
     Name   = $_.HostName
     Type   = $_.RecordType
     Value  = $Value
-    Action = "CreateUpdate"
+    Action = "Delete"
   }
 }
 return $Results | Sort-Object Zone, Name, Type, Value
