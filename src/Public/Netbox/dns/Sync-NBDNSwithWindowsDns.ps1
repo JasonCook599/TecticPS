@@ -84,10 +84,8 @@ param (
   [string[]]$AdDomains,
   [switch]$SkipAdRecords,
     
-  [Parameter(ParameterSetName = 'Include')]
   [string[]]$IncludedZones,
   
-  [Parameter(ParameterSetName = 'Exclude')]
   [string[]]$ExcludedZones,
 
   [string]$ExcludedHostNameRegex,
