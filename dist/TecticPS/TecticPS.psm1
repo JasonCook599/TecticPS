@@ -8134,96 +8134,6 @@ Exchange        EXCHANGE_S_STANDARD
 }
 If ($Return) { Return $Results }
 }
-function Get-AzureAdDirectLicenseAssignments {
-<#PSScriptInfo
-
-.VERSION 2.0.6
-
-.GUID f05dd4da-b51c-41e0-9bc2-92888c536c8e
-
-.AUTHOR Nicola Suter
-
-.COMPANYNAME Tectic
-
-.COPYRIGHT Copyright (c) Tectic 2026
-
-.TAGS 
-
-.LICENSEURI 
-
-.PROJECTURI 
-
-.ICONURI 
-
-.EXTERNALMODULEDEPENDENCIES 
-
-.REQUIREDSCRIPTS 
-
-.EXTERNALSCRIPTDEPENDENCIES 
-
-.RELEASENOTES
-
-.PRIVATEDATA
-
-#>
-<#
-
-.DESCRIPTION
-Script to cleanup direct Azure AD license assignments. This script will only remove a direct assignment if there is an associated group assignment. Before running the script make sure that you have the MSOnline PowerShell module installed. Connect to MSOnline with: Connect-MsolService
-
-.PARAMETER WhatIf
-Predict changes
-.PARAMETER SaveReport
-Whether to save the report to the script location.
-.LINK
-https://github.com/nicolonsky/Techblog/tree/master/CleanupAzureADLicensing
-.LINK
-https://learn.microsoft.com/en-us/azure/active-directory/enterprise-users/licensing-groups-migrate-users
-#>
-
-[CmdletBinding(SupportsShouldProcess)]
-param(
-  $Users = (Get-MsolUser -All -ErrorAction Stop),
-  $Skus = ("ATP_ENTERPRISE", "ATP_ENTERPRISE", "ENTERPRISEPACK")
-)
-
-try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
-
-Requires -Module MSOnline
-
-$Results = @()
-
-$Users | ForEach-Object {
-  Write-Verbose "Processing $($_.UserPrincipalName)"
-  $count++ ; Progress -Index $count -Total $Users.count -Activity "Processing all licenses." -Name $_.UserPrincipalName
-  $User = $_
-  $_.Licenses | ForEach-Object {
-    <#
-      the "GroupsAssigningLicense" array contains objectId's of groups which inherit licenses
-      if the array contains an entry with the users own objectId the license was assigned directly to the user
-      if the array contains no entries and the user has a license assigned he also got a direct license assignment
-      #>
-    $_.AccountSkuId -match '\:(.*)' | Out-Null ; $Sku = $Matches[1]
-    if ($_.GroupsAssigningLicense -contains $User.ObjectId -and $Sku -in $Skus) {
-      Write-Verbose "$($User.UserPrincipalName) ($($User.ObjectId)) has direct license assignment for '$($_.AccountSkuId)'"
-      $_.GroupsAssigningLicense.Remove($User.ObjectId) | Out-Null
-
-      $Result = [PSCustomObject]@{
-        UserPrincipalName      = $user.UserPrincipalName
-        ObjectId               = $user.ObjectId
-        GroupsAssigningLicense = $_.GroupsAssigningLicense
-        AccountSkuId           = $_.AccountSkuId
-      }
-      $Results += $Result
-      return $Result
-    }
-  }
-
-}
-
-if ($Results) { Write-Warning "Found $($Results.Count) direct assigned license(s)." }
-else { Write-Output "No direct license assignments found" }
-}
 function Get-AzureAdMfaStatus {
 <#PSScriptInfo
 
@@ -8344,6 +8254,96 @@ param(
 try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
 
 return Get-AzureADUser -Filter $Filter | Where-Object $WhereObject | Sort-Object $SortKey | Select-Object $Properties
+}
+function Get-MgDirectLicenseAssignments {
+<#PSScriptInfo
+
+.VERSION 1.0.2
+
+.GUID 45959e43-139d-4303-91ce-903e7c479af1
+
+.AUTHOR Jason Cook
+
+.COMPANYNAME Tectic
+
+.COPYRIGHT Copyright (c) Tectic 2026
+
+.TAGS 
+
+.LICENSEURI 
+
+.PROJECTURI 
+
+.ICONURI 
+
+.EXTERNALMODULEDEPENDENCIES 
+
+.REQUIREDSCRIPTS 
+
+.EXTERNALSCRIPTDEPENDENCIES 
+
+.RELEASENOTES
+
+.PRIVATEDATA
+
+#>
+
+<#
+
+.DESCRIPTION
+This will find all direct license assignments in Microsoft 365. 
+
+.PARAMETER Users
+An array of users, which defaults to all users in the domains. Properties must include Id, DisplayName, UserPrincipalName, LicenseAssignmentStates. 
+.PARAMETER SKUs
+A hashtable of SKU IDs and SKU part numbers.
+#>
+
+[CmdletBinding()]
+[Alias("Get-AzureAdDirectLicenseAssignments")]
+param(
+  [array]$Users,
+  [hashtable]$SKUs 
+)
+
+if ( 
+  (-not ($Users -and $Skus)) -and # No need to connect if already providing the data.
+  (-not (Test-MgGraph -Scopes  "User.Read.All", "Organization.Read.All")) # Check if connected with the correct scopes.
+) { 
+  throw 'Please run Connect-MgGraph -Scopes "User.Read.All", "Organization.Read.All"'
+}
+
+if (-not $SKUs) {
+  Write-Verbose "Creating a hashtable of SKUs."
+  $SKUs = @{}
+  Get-MgSubscribedSku | ForEach-Object { $SKUs[$_.SkuId] = $_.SkuPartNumber }
+}
+
+if (-not $Users) {
+  Write-Verbose "Getting users."
+  (Get-MgUser -All -Property Id, DisplayName, UserPrincipalName, LicenseAssignmentStates)
+}
+
+$Users | ForEach-Object {
+  $User = $_
+  $count++ ; Progress -Index $count -Total $Users.count -Activity "Checking for direct license assignments" -Name $User.UserPrincipalName
+  try {
+    $User.LicenseAssignmentStates | ForEach-Object {
+      # A null AssignedByGroup indicates a direct assignment
+      if ($null -eq $_.AssignedByGroup) {
+        return [PSCustomObject]@{
+          DisplayName       = $User.DisplayName
+          UserPrincipalName = $User.UserPrincipalName
+          LicenseSku        = $SKUs[$_.SkuId]
+          SkuId             = $_.SkuId
+          State             = $_.State
+          Error             = $_.Error
+        }
+      }
+    }
+  }
+  catch { Write-Warning "Failed check on $($User.UserPrincipalName)" }
+}
 }
 function Get-MsGraphAuthenticationMethod {
 <#PSScriptInfo
@@ -8762,6 +8762,107 @@ $Users | ForEach-Object {
 if ($Results) { Write-Warning "Found $($Results.Count) direct assigned license(s)." }
 else { Write-Output "No direct license assignments found" }
 }
+function Remove-MgDirectLicenseAssignments {
+<#PSScriptInfo
+
+.VERSION 1.0.2
+
+.GUID 45959e43-139d-4303-91ce-903e7c479af1
+
+.AUTHOR Jason Cook
+
+.COMPANYNAME Tectic
+
+.COPYRIGHT Copyright (c) Tectic 2026
+
+.TAGS 
+
+.LICENSEURI 
+
+.PROJECTURI 
+
+.ICONURI 
+
+.EXTERNALMODULEDEPENDENCIES 
+
+.REQUIREDSCRIPTS 
+
+.EXTERNALSCRIPTDEPENDENCIES 
+
+.RELEASENOTES
+
+.PRIVATEDATA
+
+#>
+
+<#
+
+.DESCRIPTION
+This will find remove all direct license assignments in Microsoft 365 when a matching group assignment exists.
+
+.PARAMETER Users
+An array of users, which defaults to all users in the domains. Properties must include Id, DisplayName, UserPrincipalName, LicenseAssignmentStates. 
+.PARAMETER SKUs
+A hashtable of SKU IDs and SKU part numbers.
+#>
+
+[CmdletBinding()]
+param(
+  [array]$Users,
+  [hashtable]$SKUs 
+)
+
+try { . (LoadDefaults -Invocation $MyInvocation) -Invocation $MyInvocation } catch { Write-Verbose "Failed to load defaults for $($MyInvocation.MyCommand.Name). Is the module loaded?" }
+
+Test-MgGraph -Scopes  "User.ReadWrite.All", "Organization.Read.All" -Throw
+
+if (-not $SKUs) {
+  Write-Verbose "Creating a hashtable of SKUs."
+  $SKUs = @{}
+  Get-MgSubscribedSKU | ForEach-Object { $SKUs[$_.SKUId] = $_.SKUPartNumber }
+}
+
+if (-not $Users) {
+  Write-Verbose "Getting users."
+  (Get-MgUser -All -Property Id, DisplayName, UserPrincipalName, LicenseAssignmentStates)
+}
+
+$Users | ForEach-Object {
+  $User = $_
+  $count++ ; Progress -Index $count -Total $Users.count -Activity "Removing duplicate direct license assignments" -Name $User.UserPrincipalName
+  Remove-Variable SetMgUserLicenseError -ErrorAction SilentlyContinue
+    
+  Write-Debug "[$($User.UserPrincipalName)] Getting direct SKUs."
+  $DirectSKUs = ($User.LicenseAssignmentStates | Where-Object { $null -eq $_.AssignedByGroup }).SKUId
+  
+  Write-Debug "[$($User.UserPrincipalName)] Getting group SKUs."
+  $GroupSKUs = ($User.LicenseAssignmentStates | Where-Object { $null -ne $_.AssignedByGroup }).SKUId
+
+  Write-Debug "[$($User.UserPrincipalName)] Getting duplicate SKUs."
+  $DuplicateSKUs = $DirectSKUs | Where-Object { $_ -in $GroupSKUs } | Select-Object -Unique
+
+  if ($DuplicateSKUs) {
+    Write-Verbose "[$($User.UserPrincipalName)] Found duplicate SKUs."
+    $ReadableNames = ($DuplicateSKUs | ForEach-Object { $SKUs[$_] }) -join ", "
+
+    if ($PSCmdlet.ShouldProcess($User.UserPrincipalName, "Remove direct licenses $ReadableNames")) {
+      try {
+        # Remove only the direct assignment; group assignment remains intact
+        Set-MgUserLicense -UserId $User.Id -AddLicenses @() -RemoveLicenses $DuplicateSKUs -ErrorAction Stop -ErrorVariable SetMgUserLicenseError | Out-Null
+        return [PSCustomObject]@{
+          DisplayName       = $User.DisplayName
+          UserPrincipalName = $User.UserPrincipalName
+          RemovedSKUs       = $DuplicateSKUs
+          Error             = $SetMgUserLicenseError
+        }
+      }
+      catch {
+        Write-Error "[$($User.UserPrincipalName)] failed: $($_.Exception.Message)"
+      }
+    }
+  }
+}
+}
 function Reset-InviteRedepmtion {
 <#PSScriptInfo
 
@@ -8960,6 +9061,84 @@ $Photos | ForEach-Object {
       }
     }
   }
+}
+}
+function Test-MgContext {
+<#PSScriptInfo
+
+.VERSION 1.0.2
+
+.GUID 12632f61-6d46-41b3-bfec-bb226b510e86
+
+.AUTHOR Jason Cook
+
+.COMPANYNAME Tectic
+
+.COPYRIGHT Copyright (c) Tectic 2026
+
+.TAGS 
+
+.LICENSEURI 
+
+.PROJECTURI 
+
+.ICONURI 
+
+.EXTERNALMODULEDEPENDENCIES 
+
+.REQUIREDSCRIPTS 
+
+.EXTERNALSCRIPTDEPENDENCIES 
+
+.RELEASENOTES
+
+.PRIVATEDATA
+
+#>
+<#
+
+.DESCRIPTION
+Test the MgGraph context. Verifies the required scopes.
+
+.PARAMETER Scopes
+An array of the required scopes.
+.PARAMETER Throw
+If specified, it will throw. Otherwise, it will output an error and return false.
+.PARAMETER Context
+A specific context to check. Otherwise, it will use Get-MgContext
+#>
+[CmdletBinding()]
+param (
+  [array]$Scopes,
+  [switch]$Throw,
+  [array]$MgContext = (Get-MgContext)
+)
+
+[string]$Message = "Please run Connect-MgGraph"
+
+if ($Scopes) {
+  Write-Verbose "Checking for these scopes: $($Scopes -join ",")"
+  [bool]$Connected = -not ($Scopes | Where-Object { $_ -notin $MgContext.Scopes })
+  [string]$Message += " -Scopes $($Scopes -join "," )"
+}
+elseif ( $null -ne $MgContext ) {
+  Write-Verbose "Checking for connection."
+  [bool]$Connected = $true
+}
+else { 
+  Write-Verbose "Not connected."
+  [bool]$Connected = $false 
+}
+
+if (-not $Connected -and $Throw) {
+  throw $Message
+}
+elseif (-not $Connected) {
+  Write-Error $Message
+  return $false
+}
+else {
+  return $true
 }
 }
 function Update-AadSsoKey {
