@@ -1,6 +1,6 @@
 <#PSScriptInfo
 
-.VERSION 1.0.12
+.VERSION 1.0.13
 
 .GUID d0fb264e-9af1-41c0-a450-07209b948336
 
@@ -260,22 +260,19 @@ $NetboxZones | ForEach-Object {
           Write-Warning "[$ZoneName] $($Record.name) is an $($Record.type) record. Skipping."
           return
         }
-      
+        [string]$AdRecordValue = (Format-DnsRecord -Record $AdRecord -Windows -ZoneName $ZoneName).Value
+        [string]$AdRecordNewValue = (Format-DnsRecord -Record $AdRecordNew -Windows -ZoneName $ZoneName).Value
         if (
           [string]::Equals([string]$AdRecord.HostName, [string]$AdRecordNew.HostName, [System.StringComparison]::OrdinalIgnoreCase) -and
           [string]::Equals([string]$AdRecord.RecordType, [string]$AdRecordNew.RecordType, [System.StringComparison]::OrdinalIgnoreCase) -and
           $AdRecord.TimeToLive -eq $AdRecordNew.TimeToLive -and
-          [string]::Equals(
-            [string](Format-DnsRecord -Record $AdRecord -Windows -ZoneName $ZoneName).Value,
-            [string](Format-DnsRecord -Record $AdRecordNew -Windows -ZoneName $ZoneName).Value,
-            [System.StringComparison]::OrdinalIgnoreCase
-          )
+          [string]::Equals($AdRecordValue, $AdRecordNewValue, [System.StringComparison]::OrdinalIgnoreCase)
         ) {
           Write-Debug "[$ZoneName] $($Record.name) already match. No updates needed."
           return
         }
 
-        Write-Verbose "[$ZoneName] $($Record.name) changing to $($Record.value)."
+        Write-Verbose "[$ZoneName] $($Record.name) changing from $AdRecordNewValue to $($Record.value)."
         Set-DnsServerResourceRecord -NewInputObject $AdRecordNew -OldInputObject $AdRecord -ZoneName $ZoneName -ComputerName $ComputerName -PassThru -WhatIf:$WhatIfPreference
         return Format-DnsRecord -Record $Record -Netbox -Note Update
       }
@@ -373,5 +370,6 @@ $NetboxZones | ForEach-Object {
   }
   #endregion 
 }
+
 
 
