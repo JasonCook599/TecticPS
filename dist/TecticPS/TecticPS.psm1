@@ -3952,7 +3952,7 @@ else {
 function Format-DnsRecord {
 <#PSScriptInfo
 
-.VERSION 2.0.2
+.VERSION 2.0.3
 
 .GUID 6287ddea-4401-448f-8ef3-d24ab1d3ec44
 
@@ -4035,7 +4035,7 @@ elseif ($PSCmdlet.ParameterSetName -eq 'Windows') {
     AAAA { $Record.RecordData.IPv6Address }
     CNAME { $Record.RecordData.HostNameAlias -replace '\.$' }
     PTR { $Record.RecordData.PtrDomainName }
-    SRV { "$($Record.RecordData.Priority) $($Record.RecordData.Weight) $($Record.RecordData.Port) $($Record.RecordData.DomainName)" }
+    SRV { "$($Record.RecordData.Priority) $($Record.RecordData.Weight) $($Record.RecordData.Port) $($Record.RecordData.DomainName -replace '\.$')" }
     Default {}
   }
   return [PSCustomObject]@{
