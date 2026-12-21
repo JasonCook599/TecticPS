@@ -1,6 +1,6 @@
 <#PSScriptInfo
 
-.VERSION 1.0.12
+.VERSION 1.0.13
 
 .GUID d0fb264e-9af1-41c0-a450-07209b948336
 
@@ -260,22 +260,19 @@ $NetboxZones | ForEach-Object {
           Write-Warning "[$ZoneName] $($Record.name) is an $($Record.type) record. Skipping."
           return
         }
-      
+        [string]$AdRecordValue = (Format-DnsRecord -Record $AdRecord -Windows -ZoneName $ZoneName).Value
+        [string]$AdRecordNewValue = (Format-DnsRecord -Record $AdRecordNew -Windows -ZoneName $ZoneName).Value
         if (
-          $AdRecord.HostName -eq $AdRecordNew.Hostname -and
-          $AdRecord.RecordType -eq $AdRecordNew.RecordType -and
-          $AdRecord.TimeToLive -eq $AdRecordNew.TimeToLive -and 
-          $AdRecord.RecordData.IPv4Address -eq $AdRecordNew.RecordData.IPv4Address -and 
-          $AdRecord.RecordData.IPv6Address -eq $AdRecordNew.RecordData.IPv6Address -and 
-          $AdRecord.RecordData.HostNameAlias -eq $AdRecordNew.RecordData.HostNameAlias -and 
-          $AdRecord.RecordData.PrtDomainName -eq $AdRecordNew.RecordData.PrtDomainName
-        
+          [string]::Equals([string]$AdRecord.HostName, [string]$AdRecordNew.HostName, [System.StringComparison]::OrdinalIgnoreCase) -and
+          [string]::Equals([string]$AdRecord.RecordType, [string]$AdRecordNew.RecordType, [System.StringComparison]::OrdinalIgnoreCase) -and
+          $AdRecord.TimeToLive -eq $AdRecordNew.TimeToLive -and
+          [string]::Equals($AdRecordValue, $AdRecordNewValue, [System.StringComparison]::OrdinalIgnoreCase)
         ) {
           Write-Debug "[$ZoneName] $($Record.name) already match. No updates needed."
           return
         }
 
-        Write-Verbose "[$ZoneName] $($Record.name) changing to $($Record.value)."
+        Write-Verbose "[$ZoneName] $($Record.name) changing from $AdRecordNewValue to $($Record.value)."
         Set-DnsServerResourceRecord -NewInputObject $AdRecordNew -OldInputObject $AdRecord -ZoneName $ZoneName -ComputerName $ComputerName -PassThru -WhatIf:$WhatIfPreference
         return Format-DnsRecord -Record $Record -Netbox -Note Update
       }
@@ -326,14 +323,7 @@ $NetboxZones | ForEach-Object {
         Write-Debug "[$ZoneName] $($Record.name) multiple records exist in AD."
         $AdRecord | ForEach-Object {
           $DuplicateAdRecord = $_
-          $DuplicateRecordValue = switch ($Record.type) {
-            A { $DuplicateAdRecord.RecordData.IPv4Address }
-            AAAA { $DuplicateAdRecord.RecordData.IPv6Address }
-            CNAME { $DuplicateAdRecord.RecordData.HostNameAlias }
-            PTR { $DuplicateAdRecord.RecordData.PtrDomainName }
-            SRV { "$($DuplicateAdRecord.RecordData.Priority) $($DuplicateAdRecord.RecordData.Weight) $($DuplicateAdRecord.RecordData.Port) $($DuplicateAdRecord.RecordData.DomainName)" }
-            Default {}
-          }
+          $DuplicateRecordValue = [string](Format-DnsRecord -Record $DuplicateAdRecord -Windows -ZoneName $ZoneName).Value
 
           if ($Record.value -eq $DuplicateRecordValue) {
             Write-Debug "[$ZoneName] $($DuplicateAdRecord.HostName) with value of $DuplicateRecordValue matches this Netbox record. Skipping."
@@ -380,5 +370,6 @@ $NetboxZones | ForEach-Object {
   }
   #endregion 
 }
+
 
 
