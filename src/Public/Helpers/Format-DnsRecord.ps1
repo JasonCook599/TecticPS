@@ -1,6 +1,6 @@
 <#PSScriptInfo
 
-.VERSION 1.0.1
+.VERSION 2.0.2
 
 .GUID 6287ddea-4401-448f-8ef3-d24ab1d3ec44
 
@@ -82,7 +82,7 @@ elseif ($PSCmdlet.ParameterSetName -eq 'Windows') {
   $Value = switch ($Record.RecordType) {
     A { $Record.RecordData.IPv4Address }
     AAAA { $Record.RecordData.IPv6Address }
-    CNAME { $Record.RecordData.HostNameAlias }
+    CNAME { $Record.RecordData.HostNameAlias -replace '\.$' }
     PTR { $Record.RecordData.PtrDomainName }
     SRV { "$($Record.RecordData.Priority) $($Record.RecordData.Weight) $($Record.RecordData.Port) $($Record.RecordData.DomainName)" }
     Default {}
@@ -95,4 +95,8 @@ elseif ($PSCmdlet.ParameterSetName -eq 'Windows') {
     Note  = $Note
   }
 }
+
+
+
+
 
